@@ -1,0 +1,1093 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F9FF">
+
+    <ImageView
+        android:layout_width="68dp"
+        android:layout_height="24dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/voting"
+        android:src="@drawable/judul_voting"
+        app:layout_x="161.22dp"
+        app:layout_y="62.31dp" />
+
+    <View
+        android:layout_width="43dp"
+        android:layout_height="43dp"
+        android:background="@drawable/bg_panel_19"
+        app:layout_x="18dp"
+        app:layout_y="54dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kembali"
+        app:layout_x="29dp"
+        app:layout_y="64dp" />
+
+    <ImageView
+        android:layout_width="265dp"
+        android:layout_height="31dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/siapa_impostornya"
+        android:src="@drawable/judul_siapa_impostornya"
+        app:layout_x="62.72dp"
+        app:layout_y="124.1dp" />
+
+    <TextView
+        android:id="@+id/petunjuk_suara"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_semibold"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/naya_kena_tag_pilih_satu_dari_4_pemain"
+        android:textColor="#405575"
+        android:textSize="16dp"
+        app:layout_x="20dp"
+        app:layout_y="161.09dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_111"
+        app:showWhen="none mira dito sari skip"
+        app:layout_x="20dp"
+        app:layout_y="203dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain"
+        app:showWhen="none mira dito sari skip"
+        app:layout_x="20dp"
+        app:layout_y="199dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan"
+        app:showWhen="none mira dito sari skip"
+        app:layout_x="64dp"
+        app:layout_y="207dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_114"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="20dp"
+        app:layout_y="203dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain_3"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="20dp"
+        app:layout_y="199dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan_3"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="64dp"
+        app:layout_y="207dp" />
+
+    <View
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:background="@drawable/bg_gelembung_6"
+        app:layout_x="44dp"
+        app:layout_y="251dp" />
+
+    <View
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_gelembung_7"
+        app:layout_x="51dp"
+        app:layout_y="238dp" />
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@drawable/bg_gelembung_8"
+        app:layout_x="155dp"
+        app:layout_y="272dp" />
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:contentDescription="@null"
+        android:src="@drawable/avatar_kilat"
+        app:person="2"
+        app:layout_x="60dp"
+        app:layout_y="207dp" />
+
+    <TextView
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/raka"
+        android:textColor="#142344"
+        android:textSize="19dp"
+        app:showWhen="none mira dito sari skip"
+        app:layout_x="26dp"
+        app:layout_y="288.04dp" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_terpilih_2"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="150dp"
+        app:layout_y="210dp" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="14dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_centang"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="154dp"
+        app:layout_y="216dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="35dp"
+        app:layout_y="263dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="146dp"
+        app:layout_y="237dp" />
+
+    <TextView
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/raka"
+        android:textColor="#1654DA"
+        android:textSize="19dp"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="26dp"
+        app:layout_y="288.04dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_111"
+        app:showWhen="none raka dito sari skip"
+        app:layout_x="202dp"
+        app:layout_y="203dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain"
+        app:showWhen="none raka dito sari skip"
+        app:layout_x="202dp"
+        app:layout_y="199dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan"
+        app:showWhen="none raka dito sari skip"
+        app:layout_x="246dp"
+        app:layout_y="207dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_114"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="202dp"
+        app:layout_y="203dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain_3"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="202dp"
+        app:layout_y="199dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan_3"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="246dp"
+        app:layout_y="207dp" />
+
+    <View
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:background="@drawable/bg_gelembung_6"
+        app:layout_x="226dp"
+        app:layout_y="251dp" />
+
+    <View
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_gelembung_7"
+        app:layout_x="233dp"
+        app:layout_y="238dp" />
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@drawable/bg_gelembung_8"
+        app:layout_x="337dp"
+        app:layout_y="272dp" />
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:contentDescription="@null"
+        android:src="@drawable/avatar_pita"
+        app:person="3"
+        app:layout_x="242dp"
+        app:layout_y="207dp" />
+
+    <TextView
+        android:id="@+id/nama_kandidat_1"
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/mira"
+        android:textColor="#142344"
+        android:textSize="19dp"
+        app:showWhen="none raka dito sari skip"
+        app:layout_x="208dp"
+        app:layout_y="288.04dp" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_terpilih_2"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="332dp"
+        app:layout_y="210dp" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="14dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_centang"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="336dp"
+        app:layout_y="216dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="217dp"
+        app:layout_y="263dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="328dp"
+        app:layout_y="237dp" />
+
+    <TextView
+        android:id="@+id/nama_kandidat_1_2"
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/mira"
+        android:textColor="#1654DA"
+        android:textSize="19dp"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="208dp"
+        app:layout_y="288.04dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_111"
+        app:showWhen="none raka mira sari skip"
+        app:layout_x="20dp"
+        app:layout_y="344dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain"
+        app:showWhen="none raka mira sari skip"
+        app:layout_x="20dp"
+        app:layout_y="340dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan"
+        app:showWhen="none raka mira sari skip"
+        app:layout_x="64dp"
+        app:layout_y="348dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_114"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="20dp"
+        app:layout_y="344dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain_3"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="20dp"
+        app:layout_y="340dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan_3"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="64dp"
+        app:layout_y="348dp" />
+
+    <View
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:background="@drawable/bg_gelembung_6"
+        app:layout_x="44dp"
+        app:layout_y="392dp" />
+
+    <View
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_gelembung_7"
+        app:layout_x="51dp"
+        app:layout_y="379dp" />
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@drawable/bg_gelembung_8"
+        app:layout_x="155dp"
+        app:layout_y="413dp" />
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:contentDescription="@null"
+        android:src="@drawable/avatar_topi"
+        app:person="4"
+        app:layout_x="60dp"
+        app:layout_y="348dp" />
+
+    <TextView
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/dito"
+        android:textColor="#142344"
+        android:textSize="19dp"
+        app:showWhen="none raka mira sari skip"
+        app:layout_x="26dp"
+        app:layout_y="429.04dp" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_terpilih_2"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="150dp"
+        app:layout_y="351dp" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="14dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_centang"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="154dp"
+        app:layout_y="357dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="35dp"
+        app:layout_y="404dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="146dp"
+        app:layout_y="378dp" />
+
+    <TextView
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/dito"
+        android:textColor="#1654DA"
+        android:textSize="19dp"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="26dp"
+        app:layout_y="429.04dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_111"
+        app:showWhen="none raka mira dito skip"
+        app:layout_x="202dp"
+        app:layout_y="344dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain"
+        app:showWhen="none raka mira dito skip"
+        app:layout_x="202dp"
+        app:layout_y="340dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan"
+        app:showWhen="none raka mira dito skip"
+        app:layout_x="246dp"
+        app:layout_y="348dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_114"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="202dp"
+        app:layout_y="344dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain_3"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="202dp"
+        app:layout_y="340dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan_3"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="246dp"
+        app:layout_y="348dp" />
+
+    <View
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:background="@drawable/bg_gelembung_6"
+        app:layout_x="226dp"
+        app:layout_y="392dp" />
+
+    <View
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_gelembung_7"
+        app:layout_x="233dp"
+        app:layout_y="379dp" />
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@drawable/bg_gelembung_8"
+        app:layout_x="337dp"
+        app:layout_y="413dp" />
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:contentDescription="@null"
+        android:src="@drawable/avatar_raja"
+        app:person="5"
+        app:layout_x="242dp"
+        app:layout_y="348dp" />
+
+    <TextView
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/sari"
+        android:textColor="#142344"
+        android:textSize="19dp"
+        app:showWhen="none raka mira dito skip"
+        app:layout_x="208dp"
+        app:layout_y="429.04dp" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_terpilih_2"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="332dp"
+        app:layout_y="351dp" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="14dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_centang"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="336dp"
+        app:layout_y="357dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="217dp"
+        app:layout_y="404dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="328dp"
+        app:layout_y="378dp" />
+
+    <TextView
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/sari"
+        android:textColor="#1654DA"
+        android:textSize="19dp"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="208dp"
+        app:layout_y="429.04dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_111"
+        app:layout_x="20dp"
+        app:layout_y="485dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain_2"
+        app:layout_x="20dp"
+        app:layout_y="481dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan_2"
+        app:layout_x="64dp"
+        app:layout_y="489dp" />
+
+    <View
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:background="@drawable/bg_gelembung_6"
+        app:layout_x="44dp"
+        app:layout_y="533dp" />
+
+    <View
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_gelembung_7"
+        app:layout_x="51dp"
+        app:layout_y="520dp" />
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@drawable/bg_gelembung_8"
+        app:layout_x="155dp"
+        app:layout_y="554dp" />
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:contentDescription="@null"
+        android:src="@drawable/avatar_pelaut"
+        app:person="0"
+        app:layout_x="60dp"
+        app:layout_y="489dp" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_panel_112"
+        app:layout_x="150dp"
+        app:layout_y="492dp" />
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@drawable/bg_panel_52"
+        app:layout_x="159dp"
+        app:layout_y="497dp" />
+
+    <View
+        android:layout_width="14dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_progres_rapat"
+        app:layout_x="156dp"
+        app:layout_y="507dp" />
+
+    <TextView
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kamu"
+        android:textColor="#142344"
+        android:textSize="19dp"
+        app:layout_x="26dp"
+        app:layout_y="570.04dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_panel_111"
+        app:layout_x="202dp"
+        app:layout_y="485dp" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="126dp"
+        android:background="@drawable/bg_pemain_2"
+        app:layout_x="202dp"
+        app:layout_y="481dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_sorot_ikan_2"
+        app:layout_x="246dp"
+        app:layout_y="489dp" />
+
+    <View
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:background="@drawable/bg_gelembung_6"
+        app:layout_x="226dp"
+        app:layout_y="533dp" />
+
+    <View
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:background="@drawable/bg_gelembung_7"
+        app:layout_x="233dp"
+        app:layout_y="520dp" />
+
+    <View
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@drawable/bg_gelembung_8"
+        app:layout_x="337dp"
+        app:layout_y="554dp" />
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:contentDescription="@null"
+        android:src="@drawable/avatar_melati"
+        app:person="1"
+        app:layout_x="242dp"
+        app:layout_y="489dp" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_panel_113"
+        app:layout_x="332dp"
+        app:layout_y="492dp" />
+
+    <ImageView
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kena_tag"
+        app:layout_x="338dp"
+        app:layout_y="498dp" />
+
+    <TextView
+        android:id="@+id/nama_arwah"
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/naya"
+        android:textColor="#142344"
+        android:textSize="19dp"
+        app:layout_x="208dp"
+        app:layout_y="570.04dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="61dp"
+        android:background="@drawable/bg_panel_65"
+        app:showWhen="none raka mira dito sari"
+        app:layout_x="20dp"
+        app:layout_y="637dp" />
+
+    <ImageView
+        android:layout_width="15dp"
+        android:layout_height="20dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_lewati"
+        app:showWhen="none raka mira dito sari"
+        app:layout_x="106dp"
+        app:layout_y="658dp" />
+
+    <ImageView
+        android:layout_width="4dp"
+        android:layout_height="22dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_lewati_2"
+        app:showWhen="none raka mira dito sari"
+        app:layout_x="123dp"
+        app:layout_y="657dp" />
+
+    <TextView
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/lewati_voting"
+        android:textColor="#142344"
+        android:textSize="18dp"
+        app:showWhen="none raka mira dito sari"
+        app:layout_x="140dp"
+        app:layout_y="655.72dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_kirim_nonaktif"
+        app:showWhen="none"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kirim_suara"
+        android:textColor="#50617F"
+        android:textSize="18dp"
+        app:showWhen="none"
+        app:layout_x="20dp"
+        app:layout_y="752.22dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="61dp"
+        android:background="@drawable/bg_lewati_voting"
+        android:visibility="gone"
+        app:showWhen="skip"
+        app:layout_x="20dp"
+        app:layout_y="637dp" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_terpilih_2"
+        android:visibility="gone"
+        app:showWhen="skip"
+        app:layout_x="329dp"
+        app:layout_y="655dp" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="14dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_centang"
+        android:visibility="gone"
+        app:showWhen="skip"
+        app:layout_x="333dp"
+        app:layout_y="661dp" />
+
+    <ImageView
+        android:layout_width="15dp"
+        android:layout_height="20dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_lewati_3"
+        android:visibility="gone"
+        app:showWhen="skip"
+        app:layout_x="106dp"
+        app:layout_y="658dp" />
+
+    <ImageView
+        android:layout_width="4dp"
+        android:layout_height="22dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_lewati_4"
+        android:visibility="gone"
+        app:showWhen="skip"
+        app:layout_x="123dp"
+        app:layout_y="657dp" />
+
+    <TextView
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/lewati_voting"
+        android:textColor="#1654DA"
+        android:textSize="18dp"
+        android:visibility="gone"
+        app:showWhen="skip"
+        app:layout_x="140dp"
+        app:layout_y="655.72dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_panel_22"
+        android:visibility="gone"
+        app:showWhen="raka mira dito sari skip"
+        app:layout_x="20dp"
+        app:layout_y="741dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_panel_23"
+        android:visibility="gone"
+        app:showWhen="raka mira dito sari skip"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+    <TextView
+        android:id="@+id/konfirmasi_suara"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kirim_suara_untuk_raka"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        android:visibility="gone"
+        app:showWhen="raka"
+        app:layout_x="20dp"
+        app:layout_y="752.22dp" />
+
+    <TextView
+        android:id="@+id/konfirmasi_suara_2"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kirim_suara_untuk_mira"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        android:visibility="gone"
+        app:showWhen="mira"
+        app:layout_x="20dp"
+        app:layout_y="752.22dp" />
+
+    <TextView
+        android:id="@+id/konfirmasi_suara_3"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kirim_suara_untuk_dito"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        android:visibility="gone"
+        app:showWhen="dito"
+        app:layout_x="20dp"
+        app:layout_y="752.22dp" />
+
+    <TextView
+        android:id="@+id/konfirmasi_suara_4"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kirim_suara_untuk_sari"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        android:visibility="gone"
+        app:showWhen="sari"
+        app:layout_x="20dp"
+        app:layout_y="752.22dp" />
+
+    <TextView
+        android:id="@+id/konfirmasi_suara_5"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kirim_tanpa_memilih"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        android:visibility="gone"
+        app:showWhen="skip"
+        app:layout_x="20dp"
+        app:layout_y="752.22dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_kembali"
+        android:layout_width="59dp"
+        android:layout_height="56dp"
+        android:contentDescription="@string/kembali"
+        app:layout_x="10dp"
+        app:layout_y="48dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_raka"
+        android:layout_width="168dp"
+        android:layout_height="130dp"
+        android:contentDescription="@string/raka"
+        app:layout_x="20dp"
+        app:layout_y="199dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_mira"
+        android:layout_width="168dp"
+        android:layout_height="130dp"
+        android:contentDescription="@string/mira"
+        app:layout_x="202dp"
+        app:layout_y="199dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_dito"
+        android:layout_width="168dp"
+        android:layout_height="130dp"
+        android:contentDescription="@string/dito"
+        app:layout_x="20dp"
+        app:layout_y="340dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_sari"
+        android:layout_width="168dp"
+        android:layout_height="130dp"
+        android:contentDescription="@string/sari"
+        app:layout_x="202dp"
+        app:layout_y="340dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_lewati_voting"
+        android:layout_width="350dp"
+        android:layout_height="61dp"
+        android:contentDescription="@string/lewati_voting"
+        app:layout_x="20dp"
+        app:layout_y="637dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_kirim_suara"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/kirim_suara"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

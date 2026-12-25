@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="369dp"
+    android:background="@drawable/bg_sheet">
+
+    <View
+        android:layout_width="54dp"
+        android:layout_height="4dp"
+        android:background="@drawable/bg_panel_10"
+        app:layout_x="168dp"
+        app:layout_y="12dp" />
+
+    <ImageView
+        android:layout_width="98dp"
+        android:layout_height="98dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_blackout"
+        app:group="art"
+        app:layout_x="146dp"
+        app:layout_y="26dp" />
+
+    <ImageView
+        android:layout_width="208dp"
+        android:layout_height="20dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/keluar_dari_ronde"
+        android:src="@drawable/judul_keluar_dari_ronde_2"
+        app:layout_x="91.21dp"
+        app:layout_y="126dp" />
+
+    <TextView
+        android:layout_width="366dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_semibold"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/lokasimu_tak_lagi_dibagikan_setelah_kelu"
+        android:textColor="#405575"
+        android:textSize="15dp"
+        app:layout_x="12dp"
+        app:layout_y="161.27dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_tepi_tombol"
+        app:layout_x="20dp"
+        app:layout_y="214dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_masuk"
+        app:layout_x="20dp"
+        app:layout_y="210dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/lanjut_main"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        app:layout_x="20dp"
+        app:layout_y="225.72dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/keluar_ronde"
+        android:textColor="#AD3123"
+        android:textSize="17dp"
+        app:layout_x="20dp"
+        app:layout_y="294.41dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_lanjut_main"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/lanjut_main"
+        app:layout_x="20dp"
+        app:layout_y="210dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_keluar_ronde"
+        android:layout_width="350dp"
+        android:layout_height="51dp"
+        android:contentDescription="@string/keluar_ronde"
+        app:layout_x="20dp"
+        app:layout_y="280dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

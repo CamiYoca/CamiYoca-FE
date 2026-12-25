@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_layar">
+
+    <ImageView
+        android:layout_width="390dp"
+        android:layout_height="624dp"
+        android:contentDescription="@null"
+        android:scaleType="matrix"
+        android:src="@drawable/art_terumbu_karang"
+        app:bleedTop="true"
+        app:layout_x="0dp"
+        app:layout_y="0dp" />
+
+    <ImageView
+        android:layout_width="174dp"
+        android:layout_height="174dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_hunter"
+        app:group="art"
+        app:layout_x="19dp"
+        app:layout_y="371dp" />
+
+    <ImageView
+        android:layout_width="169dp"
+        android:layout_height="169dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_runner"
+        app:layout_x="202dp"
+        app:layout_y="257dp" />
+
+    <ImageView
+        android:layout_width="156dp"
+        android:layout_height="61dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_camiyoca_cami"
+        app:layout_x="43.93dp"
+        app:layout_y="139.99dp" />
+
+    <ImageView
+        android:layout_width="152dp"
+        android:layout_height="59dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_camiyoca_yoca"
+        app:layout_x="194dp"
+        app:layout_y="141.99dp" />
+
+    <ImageView
+        android:layout_width="156dp"
+        android:layout_height="61dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_camiyoca_cami"
+        app:layout_x="43.93dp"
+        app:layout_y="134.99dp" />
+
+    <ImageView
+        android:layout_width="152dp"
+        android:layout_height="59dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_camiyoca_yoca"
+        app:layout_x="194dp"
+        app:layout_y="136.99dp" />
+
+    <ImageView
+        android:layout_width="147dp"
+        android:layout_height="52dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_camiyoca_cami_2"
+        app:layout_x="48.93dp"
+        app:layout_y="138.99dp" />
+
+    <ImageView
+        android:layout_width="143dp"
+        android:layout_height="50dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_camiyoca_yoca_2"
+        app:layout_x="198dp"
+        app:layout_y="140.99dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_tepi_tombol"
+        app:layout_x="20dp"
+        app:layout_y="631dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_masuk"
+        app:layout_x="20dp"
+        app:layout_y="627dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/masuk"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        app:layout_x="20dp"
+        app:layout_y="642.72dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_tepi_tombol_2"
+        app:layout_x="20dp"
+        app:layout_y="708dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_buat_akun"
+        app:layout_x="20dp"
+        app:layout_y="704dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/buat_akun"
+        android:textColor="#184FB9"
+        android:textSize="18dp"
+        app:layout_x="20dp"
+        app:layout_y="719.72dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_masuk"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/masuk"
+        app:layout_x="20dp"
+        app:layout_y="627dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_buat_akun"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/buat_akun"
+        app:layout_x="20dp"
+        app:layout_y="704dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

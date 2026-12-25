@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Atribut anak DesignLayout. Posisi memakai bidang desain 390 x 844. -->
+    <declare-styleable name="DesignLayout_Layout">
+        <attr name="layout_x" format="dimension" />
+        <attr name="layout_y" format="dimension" />
+        <!-- Kunci teks yang diisi dari data permainan. -->
+        <attr name="bindText" format="string" />
+        <!-- Kunci syarat tampil yang diisi dari data permainan. -->
+        <attr name="bindVisible" format="string" />
+        <!-- Daftar keadaan layar saat elemen tampil, dipisah spasi. -->
+        <attr name="showWhen" format="string" />
+        <!-- Nama kelompok untuk animasi atau pemindahan bersama. -->
+        <attr name="group" format="string" />
+        <!-- Nomor pemain 0-5. Gambar diganti dengan avatar pemain itu di room. -->
+        <attr name="person" format="integer" />
+        <!-- self mengikuti posisi pemain, limit mengikuti tepi bawah zona. -->
+        <attr name="anchor">
+            <enum name="none" value="0" />
+            <enum name="self" value="1" />
+            <enum name="limit" value="2" />
+        </attr>
+        <attr name="bleedTop" format="boolean" />
+        <attr name="bleedBottom" format="boolean" />
+    </declare-styleable>
+</resources>

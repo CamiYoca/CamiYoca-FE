@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kolom isian -->
+    <string name="hint_email">nama@example.com</string>
+    <string name="hint_password">Minimal 8 karakter</string>
+    <string name="hint_name">Nama pemain</string>
+    <string name="hint_code">· · · ·</string>
+
+    <!-- Pesan formulir -->
+    <string name="error_email">Tulis alamat email yang benar.</string>
+    <string name="error_password">Kata sandi minimal 8 karakter.</string>
+    <string name="error_confirm">Kedua sandi belum sama.</string>
+    <string name="error_login">Email atau kata sandi salah.</string>
+    <string name="error_registered">Email ini sudah terdaftar. Silakan masuk.</string>
+    <string name="error_unknown_email">Email ini belum terdaftar.</string>
+    <string name="error_code_length">Masukkan empat huruf kode room.</string>
+    <string name="error_code_full">Room penuh. Enam pemain sudah bergabung.</string>
+    <string name="error_code_missing">Room tidak ditemukan. Periksa kode dari host.</string>
+
+    <!-- Akun contoh yang dibuat saat aplikasi pertama kali dibuka -->
+    <string name="demo_email" translatable="false">nama@example.com</string>
+    <string name="demo_name" translatable="false">Andrian</string>
+    <string name="demo_password" translatable="false">KudaLautBiru</string>
+    <string name="demo_email_2" translatable="false">kezia@example.com</string>
+    <string name="demo_name_2" translatable="false">Kezia</string>
+
+    <!-- Pemain -->
+    <string name="player_naya">Naya</string>
+    <string name="player_raka">Raka</string>
+    <string name="player_mira">Mira</string>
+    <string name="player_dito">Dito</string>
+    <string name="player_sari">Sari</string>
+    <string name="you">Kamu</string>
+    <string name="you_suffix">%1$s (kamu)</string>
+    <string name="default_name">Ikan 07</string>
+    <string name="fish_of">Ikan %1$s</string>
+
+    <!-- Mode -->
+    <string name="mode_classic">Classic</string>
+    <string name="mode_infection">Infection</string>
+    <string name="mode_freeze_tag">Freeze Tag</string>
+    <string name="mode_closing_net">Closing Net</string>
+    <string name="mode_battle_royale">Battle Royale</string>
+    <string name="mode_vip_escort">VIP Escort</string>
+    <string name="mode_blackout">Blackout</string>
+    <string name="rule_classic">Runner yang kena tag langsung keluar.</string>
+    <string name="rule_infection">Yang kena tag jadi Hunter.</string>
+    <string name="rule_freeze_tag">Teman bisa mencairkan Runner beku.</string>
+    <string name="rule_closing_net">Zona mengecil bertahap.</string>
+    <string name="rule_battle_royale">Lingkaran acak makin mengecil.</string>
+    <string name="rule_vip_escort">Lindungi satu VIP rahasia.</string>
+    <string name="rule_blackout">Hunter berburu tanpa Radar.</string>
+    <string name="end_tagged">Semua Runner kena tag.</string>
+    <string name="end_infected">Semua Runner menjadi Hunter.</string>
+    <string name="end_frozen">Semua Runner membeku.</string>
+    <string name="end_vip">VIP tertangkap sebelum waktu habis.</string>
+
+    <!-- Aturan main -->
+    <string name="range_near">0,3 m</string>
+    <string name="range_mid">1 meter</string>
+    <string name="range_far">2 meter</string>
+    <string name="radar_interval">30 detik</string>
+    <string name="radar_disabled">Nonaktif</string>
+    <string name="switch_on">Aktif</string>
+    <string name="switch_off">Mati</string>
+    <string name="radius_label">Radius %1$d m</string>
+    <string name="gps_on">GPS aktif</string>
+    <string name="gps_off">GPS mati</string>
+    <string name="bluetooth_on">Bluetooth aktif</string>
+    <string name="bluetooth_off">Bluetooth mati</string>
+    <string name="move_north">Geser ke utara</string>
+    <string name="move_south">Geser ke selatan</string>
+    <string name="move_west">Geser ke barat</string>
+    <string name="move_east">Geser ke timur</string>
+
+    <!-- Hasil pemain -->
+    <string name="fate_out">Keluar</string>
+    <string name="fate_escaped">Lolos</string>
+    <string name="fate_tagged">Kena tag</string>
+    <string name="fate_zone">Keluar zona</string>
+    <string name="fate_frozen">Beku</string>
+    <string name="fate_hunter">Jadi Hunter</string>
+    <string name="fate_vip">VIP kena tag</string>
+    <string name="fate_active">Masih aktif</string>
+
+    <!-- Ronde -->
+    <string name="seconds_short">%1$d dtk</string>
+    <string name="radar_wait">Radar  ·  %1$s</string>
+    <string name="move_center">Pindah pusat zona</string>
+
+    <!-- Impostor -->
+    <string name="impostor_role">Impostor</string>
+    <string name="impostor_reveal">Impostor: %1$s</string>
+    <string name="impostor_timeout">Waktu habis sebelum tag ketiga.</string>
+    <string name="vote_total">3 suara untuk %1$s</string>
+    <string name="vote_total_you">kamu</string>
+    <string name="tag_progress">%1$d / 3</string>
+    <string name="task_progress">%1$d / 25</string>
+    <string name="tag_locked">Tag terkunci  ·  %1$s</string>
+    <string name="tagging">Menandai…</string>
+    <string name="witness_near">Raka di dekatmu. Tunggu dia menjauh.</string>
+    <string name="witness_none">Tidak ada saksi di dekatmu.</string>
+    <string name="report_crew">%1$s kena tag. %2$s dan %3$s ada di dekatnya.</string>
+    <string name="report_impostor">Raka melihatmu saat tag.</string>
+    <string name="report_tagged">%1$s kena tag.</string>
+    <string name="vote_tie">%1$s dan %2$s dapat 2 suara.\nSatu pemain melewati voting.</string>
+    <string name="vote_hint">%1$s kena tag. Pilih satu dari 4 pemain.</string>
+    <string name="vote_send_for">Kirim suara untuk %1$s</string>
+    <string name="meeting_in">Rapat dimulai dalam %1$d detik</string>
+    <string name="mission_order">MISI %1$d DARI 5</string>
+    <string name="mission_number">%1$d / %2$d</string>
+    <string name="metres">%1$d m</string>
+
+    <!-- Misi -->
+    <string name="mission_done">Berhasil!</string>
+    <string name="mission_done_action">Misi selesai</string>
+    <string name="mission_choice_marked">Pilihanmu sudah ditandai.</string>
+    <string name="mission_code_wrong">Cek lagi kode sinyalnya.</string>
+    <string name="mission_frequency_wrong">Periksa selisih antarangka.</string>
+    <string name="mission_odd_wrong">Cari dua garis di punggung ikan.</string>
+    <string name="wire_pick_other">Pilih ujung %1$s di sisi lain.</string>
+    <string name="wire_mismatch">Hurufnya berbeda. Coba lagi.</string>
+    <string name="wire_progress">%1$d dari 3 kabel terhubung.</string>
+    <string name="wire_incomplete">Sambungkan ketiga kabel dulu.</string>
+    <string name="memory_watch">Perhatikan…</string>
+    <string name="memory_hint">Ingat urutan lampu.</string>
+    <string name="memory_lamp">Lampu %1$d</string>
+    <string name="memory_replay">Putar ulang</string>
+    <string name="memory_turn">Sekarang giliranmu.</string>
+    <string name="memory_check">Periksa</string>
+    <string name="memory_check_hint">Periksa urutanmu.</string>
+    <string name="memory_wrong">Urutannya keliru. Coba lagi.</string>
+    <string name="memory_empty">·</string>
+    <string name="gauge_wrong">Belum pas. Coba putaran berikutnya.</string>
+    <string name="puzzle_second">Pilih potongan kedua.</string>
+    <string name="puzzle_check">Ketuk Periksa jika gambar sudah utuh.</string>
+    <string name="puzzle_wrong">Gambarnya belum utuh. Coba lagi.</string>
+    <string name="fish_progress">%1$d dari 3 ikan dipilih.</string>
+    <string name="fish_limit">Ketuk pilihan lama untuk membatalkan.</string>
+    <string name="fish_wrong">Pilih tiga ikan dengan badan biru.</string>
+    <string name="safe_code">Kode pilihanmu %1$d · %2$d · %3$d</string>
+    <string name="safe_wrong">Kodenya belum sesuai.</string>
+    <string name="bubble_next">Berikutnya angka %1$d.</string>
+    <string name="bubble_first">Ketuk angka %1$d lebih dulu.</string>
+    <string name="bubble_all">Semua gelembung pecah!</string>
+    <string name="bubble_wrong">Pecahkan semua gelembung dulu.</string>
+    <string name="connection_waiting">Menunggu koneksi. Peranmu\ntetap tersimpan.</string>
+    <string name="processing">Sedang diproses</string>
+</resources>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F9FF">
+
+    <View
+        android:layout_width="188dp"
+        android:layout_height="188dp"
+        android:background="@drawable/bg_panel_61"
+        app:layout_x="101dp"
+        app:layout_y="174dp" />
+
+    <View
+        android:layout_width="156dp"
+        android:layout_height="156dp"
+        android:background="@drawable/bg_panel_62"
+        app:layout_x="117dp"
+        app:layout_y="190dp" />
+
+    <ImageView
+        android:layout_width="188dp"
+        android:layout_height="188dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_impostor"
+        app:group="art"
+        app:layout_x="101dp"
+        app:layout_y="174dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        app:layout_x="86dp"
+        app:layout_y="200dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        app:layout_x="277dp"
+        app:layout_y="296dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau_3"
+        app:layout_x="302dp"
+        app:layout_y="208dp" />
+
+    <ImageView
+        android:layout_width="257dp"
+        android:layout_height="25dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/keluar_dari_ronde"
+        android:src="@drawable/judul_keluar_dari_ronde"
+        app:layout_x="67.3dp"
+        app:layout_y="419.07dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_semibold"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/kamu_tidak_bisa_kembali_ke_ronde_ini"
+        android:textColor="#405575"
+        android:textSize="16dp"
+        app:layout_x="20dp"
+        app:layout_y="480.09dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_panel_22"
+        app:layout_x="20dp"
+        app:layout_y="650dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_panel_23"
+        app:layout_x="20dp"
+        app:layout_y="646dp" />
+
+    <TextView
+        android:id="@+id/aksi"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/lanjut_main"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        app:layout_x="20dp"
+        app:layout_y="661.22dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/keluar_ronde"
+        android:textColor="#1654DA"
+        android:textSize="16dp"
+        app:layout_x="20dp"
+        app:layout_y="748.09dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_lanjut_main"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/lanjut_main"
+        app:layout_x="20dp"
+        app:layout_y="646dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_keluar_ronde"
+        android:layout_width="350dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/keluar_ronde"
+        app:layout_x="20dp"
+        app:layout_y="736dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#F5F9FF</color>
+    <color name="ink">#142344</color>
+    <color name="ink_soft">#405575</color>
+    <color name="primary">#1757E2</color>
+    <color name="success">#087451</color>
+    <color name="error">#BF2149</color>
+    <color name="loss">#A72B33</color>
+    <color name="safe">#087451</color>
+    <color name="danger">#BE1943</color>
+    <color name="impostor">#6334B6</color>
+    <color name="disabled_fill">#DEE6F4</color>
+    <color name="disabled_text">#405575</color>
+    <color name="status_off">#8A97AD</color>
+    <color name="scrim">#73121B3D</color>
+    <color name="hotspot_ripple">#2E9CCBFF</color>
+    <color name="launcher_background">#1A66F4</color>
+    <color name="wire_a">#1654DA</color>
+    <color name="wire_b">#C33358</color>
+    <color name="wire_c">#087451</color>
+</resources>

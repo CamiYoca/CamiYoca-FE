@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F7F1FF">
+
+    <ImageView
+        android:layout_width="114dp"
+        android:layout_height="19dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/misi_arwah"
+        android:src="@drawable/judul_misi_arwah"
+        app:layout_x="138.13dp"
+        app:layout_y="62.31dp" />
+
+    <View
+        android:layout_width="43dp"
+        android:layout_height="43dp"
+        android:background="@drawable/bg_panel_19"
+        app:layout_x="18dp"
+        app:layout_y="54dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kembali"
+        app:layout_x="29dp"
+        app:layout_y="64dp" />
+
+    <TextView
+        android:id="@+id/jam_impostor"
+        android:layout_width="71dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/t_07_12"
+        android:textColor="#142344"
+        android:textSize="16dp"
+        app:layout_x="298dp"
+        app:layout_y="65.09dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_kembali"
+        android:layout_width="59dp"
+        android:layout_height="56dp"
+        android:contentDescription="@string/kembali"
+        app:layout_x="10dp"
+        app:layout_y="48dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F9FF">
+
+    <ImageView
+        android:layout_width="125dp"
+        android:layout_height="19dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/latihan_misi"
+        android:src="@drawable/judul_latihan_misi"
+        app:layout_x="132.42dp"
+        app:layout_y="62.31dp" />
+
+    <View
+        android:layout_width="174dp"
+        android:layout_height="174dp"
+        android:background="@drawable/bg_panel_66"
+        app:layout_x="108dp"
+        app:layout_y="187dp" />
+
+    <View
+        android:layout_width="142dp"
+        android:layout_height="142dp"
+        android:background="@drawable/bg_panel_67"
+        app:layout_x="124dp"
+        app:layout_y="203dp" />
+
+    <ImageView
+        android:layout_width="174dp"
+        android:layout_height="174dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_seal"
+        app:group="art"
+        app:layout_x="108dp"
+        app:layout_y="187dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        app:layout_x="93dp"
+        app:layout_y="213dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        app:layout_x="270dp"
+        app:layout_y="295dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau_3"
+        app:layout_x="295dp"
+        app:layout_y="221dp" />
+
+    <ImageView
+        android:layout_width="176dp"
+        android:layout_height="27dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/misi_selesai"
+        android:src="@drawable/judul_misi_selesai_2"
+        app:layout_x="106.97dp"
+        app:layout_y="428.01dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_semibold"
+        android:gravity="center_horizontal"
+        android:lineHeight="23dp"
+        android:text="@string/kamu_berhasil_menyelesaikan_misi_ini_cob"
+        android:textColor="#405575"
+        android:textSize="17dp"
+        app:layout_x="20dp"
+        app:layout_y="482.91dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_panel_22"
+        app:layout_x="20dp"
+        app:layout_y="741dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_panel_23"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+    <TextView
+        android:id="@+id/aksi"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/pilih_misi_lain"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        app:layout_x="20dp"
+        app:layout_y="752.22dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_pilih_misi_lain"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/pilih_misi_lain"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

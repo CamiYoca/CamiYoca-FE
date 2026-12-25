@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Posisi teks di layout dihitung tanpa ruang tambahan dari font. -->
+    <style name="Text" parent="Widget.AppCompat.TextView">
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Area sentuh transparan di atas gambar tombol. -->
+    <style name="Hotspot">
+        <item name="android:background">@drawable/hotspot</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Input">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">17dp</item>
+        <item name="android:paddingEnd">17dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:fontFamily">@font/nunito_sans_bold</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColorHint">@color/ink_soft</item>
+        <item name="android:textSize">16dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:imeOptions">actionDone</item>
+    </style>
+
+    <style name="Input.Email">
+        <item name="android:hint">@string/hint_email</item>
+        <item name="android:inputType">textEmailAddress</item>
+        <item name="android:autofillHints">emailAddress</item>
+        <item name="android:imeOptions">actionNext</item>
+    </style>
+
+    <style name="Input.Password">
+        <item name="android:hint">@string/hint_password</item>
+        <item name="android:inputType">textPassword</item>
+        <item name="android:autofillHints">password</item>
+        <item name="android:paddingEnd">108dp</item>
+        <item name="android:textSize">17dp</item>
+    </style>
+
+    <style name="Input.Name">
+        <item name="android:hint">@string/hint_name</item>
+        <item name="android:inputType">textCapWords|textNoSuggestions</item>
+        <item name="android:maxLength">10</item>
+        <item name="android:importantForAutofill">no</item>
+    </style>
+
+    <style name="Input.Code">
+        <item name="android:hint">@string/hint_code</item>
+        <item name="android:fontFamily">@font/nunito_sans_black</item>
+        <item name="android:gravity">center</item>
+        <item name="android:inputType">textCapCharacters|textNoSuggestions</item>
+        <item name="android:letterSpacing">0.278</item>
+        <item name="android:maxLength">4</item>
+        <item name="android:textSize">36dp</item>
+        <item name="android:importantForAutofill">no</item>
+    </style>
+</resources>

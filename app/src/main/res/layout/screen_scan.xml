@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_layar_2">
+
+    <View
+        android:layout_width="43dp"
+        android:layout_height="43dp"
+        android:background="@drawable/bg_kembali"
+        app:layout_x="18dp"
+        app:layout_y="54dp" />
+
+    <ImageView
+        android:layout_width="23dp"
+        android:layout_height="22dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_detail"
+        app:layout_x="28dp"
+        app:layout_y="64dp" />
+
+    <ImageView
+        android:layout_width="106dp"
+        android:layout_height="19dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/pindai_qr"
+        android:src="@drawable/judul_pindai_qr"
+        app:layout_x="142.31dp"
+        app:layout_y="65.28dp" />
+
+    <ImageView
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_qr_fish"
+        app:layout_x="293dp"
+        app:layout_y="47dp" />
+
+    <TextView
+        android:layout_width="366dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_bold"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/arahkan_kamera_ke_kode_host"
+        android:textColor="#142344"
+        android:textSize="17dp"
+        app:layout_x="12dp"
+        app:layout_y="179.41dp" />
+
+    <View
+        android:layout_width="252dp"
+        android:layout_height="252dp"
+        android:background="@drawable/bg_panel_11"
+        app:layout_x="69dp"
+        app:layout_y="272dp" />
+
+    <ImageView
+        android:layout_width="199.86dp"
+        android:layout_height="199.86dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_qr_kita"
+        app:layout_x="95.07dp"
+        app:layout_y="298.07dp" />
+
+    <View
+        android:layout_width="294dp"
+        android:layout_height="3dp"
+        android:background="@drawable/bg_panel_13"
+        app:layout_x="48dp"
+        app:layout_y="397dp" />
+
+    <TextView
+        android:layout_width="366dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_semibold"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/room_kita"
+        android:textColor="#405575"
+        android:textSize="16dp"
+        app:layout_x="12dp"
+        app:layout_y="557.59dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_tepi_tombol"
+        app:layout_x="20dp"
+        app:layout_y="741dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_masuk"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/gabung_room"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        app:layout_x="20dp"
+        app:layout_y="752.72dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_kembali"
+        android:layout_width="59dp"
+        android:layout_height="56dp"
+        android:contentDescription="@string/kembali"
+        app:layout_x="10dp"
+        app:layout_y="48dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_gabung_room"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/gabung_room"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

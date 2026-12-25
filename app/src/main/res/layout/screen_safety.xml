@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_layar_2">
+
+    <View
+        android:layout_width="43dp"
+        android:layout_height="43dp"
+        android:background="@drawable/bg_kembali"
+        app:layout_x="18dp"
+        app:layout_y="54dp" />
+
+    <ImageView
+        android:layout_width="23dp"
+        android:layout_height="22dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_detail"
+        app:layout_x="28dp"
+        app:layout_y="64dp" />
+
+    <ImageView
+        android:layout_width="150dp"
+        android:layout_height="19dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/sebelum_main"
+        android:src="@drawable/judul_sebelum_main"
+        app:layout_x="120.01dp"
+        app:layout_y="65.28dp" />
+
+    <ImageView
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_tag"
+        app:layout_x="155dp"
+        app:layout_y="113dp" />
+
+    <TextView
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:text="@string/t_01"
+        android:textColor="#165BD6"
+        android:textSize="17dp"
+        app:layout_x="22dp"
+        app:layout_y="217.41dp" />
+
+    <TextView
+        android:layout_width="296dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_bold"
+        android:lineHeight="22dp"
+        android:text="@string/main_di_tempat_yang_diizinkan_jauh_dari"
+        android:textColor="#142344"
+        android:textSize="16dp"
+        app:layout_x="68dp"
+        app:layout_y="218.09dp" />
+
+    <View
+        android:layout_width="298dp"
+        android:layout_height="1dp"
+        android:background="#D4DEEF"
+        app:layout_x="68dp"
+        app:layout_y="286dp" />
+
+    <TextView
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:text="@string/t_02"
+        android:textColor="#165BD6"
+        android:textSize="17dp"
+        app:layout_x="22dp"
+        app:layout_y="305.41dp" />
+
+    <TextView
+        android:layout_width="296dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_bold"
+        android:lineHeight="22dp"
+        android:text="@string/tag_lewat_bluetooth_hindari_kontak_fisik"
+        android:textColor="#142344"
+        android:textSize="16dp"
+        app:layout_x="68dp"
+        app:layout_y="306.09dp" />
+
+    <View
+        android:layout_width="298dp"
+        android:layout_height="1dp"
+        android:background="#D4DEEF"
+        app:layout_x="68dp"
+        app:layout_y="374dp" />
+
+    <TextView
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:text="@string/t_03"
+        android:textColor="#165BD6"
+        android:textSize="17dp"
+        app:layout_x="22dp"
+        app:layout_y="393.41dp" />
+
+    <TextView
+        android:layout_width="296dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_bold"
+        android:lineHeight="22dp"
+        android:text="@string/lokasimu_dibagikan_sesuai_aturan_ronde_s"
+        android:textColor="#142344"
+        android:textSize="16dp"
+        app:layout_x="68dp"
+        app:layout_y="394.09dp" />
+
+    <View
+        android:layout_width="298dp"
+        android:layout_height="1dp"
+        android:background="#D4DEEF"
+        app:layout_x="68dp"
+        app:layout_y="462dp" />
+
+    <TextView
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:text="@string/t_04"
+        android:textColor="#165BD6"
+        android:textSize="17dp"
+        app:layout_x="22dp"
+        app:layout_y="481.41dp" />
+
+    <TextView
+        android:layout_width="296dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_bold"
+        android:lineHeight="22dp"
+        android:text="@string/usiamu_18_tahun_ke_atas_atau_sudah_punya"
+        android:textColor="#142344"
+        android:textSize="16dp"
+        app:layout_x="68dp"
+        app:layout_y="482.09dp" />
+
+    <View
+        android:layout_width="298dp"
+        android:layout_height="1dp"
+        android:background="#D4DEEF"
+        app:layout_x="68dp"
+        app:layout_y="550dp" />
+
+    <View
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:background="@drawable/bg_panel_2"
+        app:layout_x="23dp"
+        app:layout_y="627dp" />
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="16dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_detail_14"
+        android:visibility="gone"
+        app:bindVisible="agreed"
+        app:layout_x="26dp"
+        app:layout_y="631dp" />
+
+    <TextView
+        android:layout_width="290dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:maxLines="1"
+        android:text="@string/saya_paham_dan_setuju"
+        android:textColor="#142344"
+        android:textSize="16dp"
+        app:layout_x="63dp"
+        app:layout_y="627.59dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_tepi_tombol"
+        app:layout_x="20dp"
+        app:layout_y="716dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_masuk"
+        app:layout_x="20dp"
+        app:layout_y="712dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/lanjut"
+        android:textColor="#FFFFFF"
+        android:textSize="18dp"
+        app:layout_x="20dp"
+        app:layout_y="727.72dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:background="@drawable/bg_panel_3"
+        app:bindVisible="notAgreed"
+        app:layout_x="20dp"
+        app:layout_y="712dp" />
+
+    <TextView
+        android:layout_width="366dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/lanjut"
+        android:textColor="#405575"
+        android:textSize="18dp"
+        app:bindVisible="notAgreed"
+        app:layout_x="12dp"
+        app:layout_y="727.72dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_kembali"
+        android:layout_width="59dp"
+        android:layout_height="56dp"
+        android:contentDescription="@string/kembali"
+        app:layout_x="10dp"
+        app:layout_y="48dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_persetujuan"
+        android:layout_width="350dp"
+        android:layout_height="74dp"
+        android:contentDescription="@string/persetujuan"
+        app:layout_x="18dp"
+        app:layout_y="603dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_lanjut"
+        android:layout_width="350dp"
+        android:layout_height="59dp"
+        android:contentDescription="@string/lanjut"
+        app:layout_x="20dp"
+        app:layout_y="712dp" />
+
+</com.camiyoca.app.ui.DesignLayout>

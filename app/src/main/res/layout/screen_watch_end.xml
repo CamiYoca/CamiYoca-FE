@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.camiyoca.app.ui.DesignLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_layar_4">
+
+    <ImageView
+        android:layout_width="390dp"
+        android:layout_height="844dp"
+        android:contentDescription="@null"
+        android:scaleType="matrix"
+        android:src="@drawable/art_taman_mentari_cfcf6886"
+        app:bleedTop="true"
+        app:layout_x="0dp"
+        app:layout_y="0dp" />
+
+    <View
+        android:layout_width="362dp"
+        android:layout_height="124dp"
+        android:background="@drawable/bg_panel_14"
+        app:layout_x="14dp"
+        app:layout_y="50dp" />
+
+    <ImageView
+        android:id="@+id/ikon_peran"
+        android:layout_width="47dp"
+        android:layout_height="47dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_spirit"
+        app:layout_x="20dp"
+        app:layout_y="53dp" />
+
+    <TextView
+        android:layout_width="114dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:maxLines="1"
+        android:text="@string/penonton"
+        android:textColor="#6334B6"
+        android:textSize="17dp"
+        app:layout_x="73dp"
+        app:layout_y="65.41dp" />
+
+    <TextView
+        android:layout_width="135dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_semibold"
+        android:gravity="end"
+        android:maxLines="1"
+        android:text="@string/closing_net"
+        android:textColor="#142344"
+        android:textSize="14dp"
+        app:bindText="mode"
+        app:layout_x="185dp"
+        app:layout_y="68.45dp" />
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_keluar"
+        app:layout_x="340dp"
+        app:layout_y="71dp" />
+
+    <View
+        android:layout_width="331dp"
+        android:layout_height="1dp"
+        android:background="#C8D8F1"
+        app:layout_x="29dp"
+        app:layout_y="102dp" />
+
+    <TextView
+        android:layout_width="102dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/waktu"
+        android:textColor="#405575"
+        android:textSize="12dp"
+        app:layout_x="28dp"
+        app:layout_y="110.82dp" />
+
+    <TextView
+        android:id="@+id/jam_ronde"
+        android:layout_width="102dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/t_00_15"
+        android:textColor="#142344"
+        android:textSize="23dp"
+        app:layout_x="28dp"
+        app:layout_y="126.81dp" />
+
+    <TextView
+        android:layout_width="102dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/runner"
+        android:textColor="#405575"
+        android:textSize="12dp"
+        app:layout_x="142dp"
+        app:layout_y="110.82dp" />
+
+    <TextView
+        android:layout_width="102dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/t_4_5"
+        android:textColor="#142344"
+        android:textSize="23dp"
+        app:layout_x="142dp"
+        app:layout_y="126.81dp" />
+
+    <TextView
+        android:layout_width="102dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/status"
+        android:textColor="#1654DA"
+        android:textSize="12dp"
+        app:layout_x="256dp"
+        app:layout_y="110.82dp" />
+
+    <TextView
+        android:layout_width="102dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/keluar"
+        android:textColor="#6334B6"
+        android:textSize="16dp"
+        app:layout_x="256dp"
+        app:layout_y="131.59dp" />
+
+    <View
+        android:layout_width="166dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_panel_17"
+        app:layout_x="112dp"
+        app:layout_y="188dp" />
+
+    <TextView
+        android:layout_width="166dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/penonton_2"
+        android:textColor="#6334B6"
+        android:textSize="14dp"
+        app:layout_x="112dp"
+        app:layout_y="194.45dp" />
+
+    <ImageView
+        android:layout_width="296dp"
+        android:layout_height="296dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_letupan_putih"
+        app:group="burst"
+        app:layout_x="47dp"
+        app:layout_y="233dp" />
+
+    <ImageView
+        android:layout_width="286dp"
+        android:layout_height="286dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_bayangan_letupan"
+        app:group="burst"
+        app:layout_x="52dp"
+        app:layout_y="240dp" />
+
+    <ImageView
+        android:layout_width="286dp"
+        android:layout_height="286dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_ledakan"
+        app:group="burst"
+        app:layout_x="52dp"
+        app:layout_y="232dp" />
+
+    <View
+        android:layout_width="184dp"
+        android:layout_height="184dp"
+        android:background="@drawable/bg_cahaya_tag"
+        app:group="burst"
+        app:layout_x="103dp"
+        app:layout_y="283dp" />
+
+    <ImageView
+        android:layout_width="228dp"
+        android:layout_height="228dp"
+        android:contentDescription="@null"
+        android:src="@drawable/art_runner"
+        app:group="art"
+        app:layout_x="81dp"
+        app:layout_y="261dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        app:group="burst"
+        app:layout_x="75dp"
+        app:layout_y="259dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau"
+        app:group="burst"
+        app:layout_x="299dp"
+        app:layout_y="460dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau_2"
+        app:group="burst"
+        app:layout_x="291dp"
+        app:layout_y="241dp" />
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="28dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_kilau_2"
+        app:group="burst"
+        app:layout_x="42dp"
+        app:layout_y="398dp" />
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="23dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_garis_gerak"
+        app:group="burst"
+        app:layout_x="34dp"
+        app:layout_y="297dp" />
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="23dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_garis_gerak_2"
+        app:group="burst"
+        app:layout_x="336dp"
+        app:layout_y="302dp" />
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="23dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_garis_gerak"
+        app:group="burst"
+        app:layout_x="39dp"
+        app:layout_y="457dp" />
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="23dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_garis_gerak_2"
+        app:group="burst"
+        app:layout_x="331dp"
+        app:layout_y="427dp" />
+
+    <ImageView
+        android:layout_width="348dp"
+        android:layout_height="58dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_tepi_putih_8"
+        app:group="burst_text"
+        app:layout_x="20.93dp"
+        app:layout_y="528.68dp" />
+
+    <ImageView
+        android:layout_width="342dp"
+        android:layout_height="54dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_bayangan_teks_8"
+        app:group="burst_text"
+        app:layout_x="23.93dp"
+        app:layout_y="531.68dp" />
+
+    <ImageView
+        android:layout_width="342dp"
+        android:layout_height="54dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_bayangan_teks_8"
+        app:group="burst_text"
+        app:layout_x="23.93dp"
+        app:layout_y="527.68dp" />
+
+    <ImageView
+        android:layout_width="334dp"
+        android:layout_height="44dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/naya_masih_main"
+        android:src="@drawable/judul_naya_masih_main"
+        app:group="burst_text"
+        app:layout_x="27.93dp"
+        app:layout_y="532.68dp" />
+
+    <View
+        android:layout_width="390dp"
+        android:layout_height="224dp"
+        android:background="@drawable/bg_panel_pertandingan_2"
+        app:bleedBottom="true"
+        app:layout_x="0dp"
+        app:layout_y="620dp" />
+
+    <ImageView
+        android:layout_width="191dp"
+        android:layout_height="27dp"
+        android:accessibilityHeading="true"
+        android:contentDescription="@string/menunggu_hasil"
+        android:src="@drawable/judul_menunggu_hasil"
+        app:layout_x="99.76dp"
+        app:layout_y="644.19dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_semibold"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/hasil_muncul_saat_ronde_selesai"
+        android:textColor="#405575"
+        android:textSize="16dp"
+        app:layout_x="20dp"
+        app:layout_y="678.09dp" />
+
+    <View
+        android:layout_width="350dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_panel_18"
+        app:layout_x="20dp"
+        app:layout_y="737dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/empat_runner_masih_aktif_2"
+        android:textColor="#1654DA"
+        android:textSize="17dp"
+        app:layout_x="20dp"
+        app:layout_y="751.91dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_keluar"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/keluar"
+        app:layout_x="325dp"
+        app:layout_y="53dp" />
+
+</com.camiyoca.app.ui.DesignLayout>
