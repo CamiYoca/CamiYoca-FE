@@ -95,8 +95,11 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     private Runnable queued;
 
     // Pengaturan zona host sebelum lobi terbuka (atau saat mengedit zona).
+    private static final double FALLBACK_LAT = -6.1965;
+    private static final double FALLBACK_LNG = 106.8294;
     private int selectedRadius = 100;
     private Double pickedLat, pickedLng;
+    private boolean userPickedCenter;
     private String areaName = "";
     private String areaLookupKey = "";
 
@@ -110,6 +113,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     private int impostorTargetIndex;
     private LiveMission puzzle;
     private TextView floatingPill;
+    private TextView gpsResetPill;
 
     public static boolean hasSession(Context context, String id) {
         return context.getSharedPreferences("room", MODE_PRIVATE).contains(id);
@@ -247,6 +251,9 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         if (cached == null && gps.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
             cached = gps.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
         }
+        if (cached == null) {
+            cached = gps.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER);
+        }
         if (cached != null && fix == null) {
             onInitialFix(cached);
         }
@@ -256,7 +263,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     }
 
     private void onInitialFix(Location location) {
-        if (pickedLat == null || pickedLng == null) {
+        if (!userPickedCenter && !editingZone) {
             pickedLat = location.getLatitude();
             pickedLng = location.getLongitude();
             lookupArea(pickedLat, pickedLng);
@@ -842,6 +849,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     @Override
     protected void onShow(Screen screen, DesignLayout view, boolean resumed) {
         floatingPill = null;
+        gpsResetPill = null;
         boolean mapScreen = LiveMapChrome.isMapScreen(screen);
         screenHost().setTransparentBackdrop(mapScreen);
         mapView.setVisibility(mapScreen ? View.VISIBLE : View.INVISIBLE);
@@ -868,6 +876,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
                 mapView.setOnPickCenter((lat, lng) -> {
                     pickedLat = lat;
                     pickedLng = lng;
+                    userPickedCenter = true;
                     lookupArea(lat, lng);
                     refreshMapAndCurrentView();
                 });
@@ -1137,23 +1146,55 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     }
 
     private void updateDrawView() {
+        double renderLat = pickedLat != null ? pickedLat : FALLBACK_LAT;
+        double renderLng = pickedLng != null ? pickedLng : FALLBACK_LNG;
         String locLabel;
         if (pickedLat != null && pickedLng != null) {
             locLabel = areaName.isEmpty() ? getString(R.string.area_gps) : areaName;
-            setText(R.id.petunjuk_zona, fix != null
-                    ? "Ketuk peta untuk memindahkan titik tengah."
-                    : "Ketuk peta untuk memilih titik tengah arena.");
-            mapView.renderZoneEditor(pickedLat, pickedLng, selectedRadius, fix, mapNeedsRecenter);
-            mapNeedsRecenter = false;
+            setText(R.id.petunjuk_zona, "Geser atau ketuk peta untuk pindah pusat zona.");
         } else {
             locLabel = getString(R.string.menunggu_gps);
-            setText(R.id.petunjuk_zona, "Aktifkan GPS atau ketuk peta untuk memilih pusat zona.");
+            setText(R.id.petunjuk_zona, "Geser atau ketuk peta untuk pilih pusat zona.");
         }
+        mapView.renderZoneEditor(renderLat, renderLng, selectedRadius, fix, mapNeedsRecenter);
+        mapNeedsRecenter = false;
+
+        boolean showReset = fix != null && pickedLat != null && pickedLng != null
+                && fix.distanceTo(LiveLocation.of(pickedLat, pickedLng)) > 15f;
+        updateGpsResetPill(showReset);
+
         setText(R.id.nama_lokasi, locLabel);
         view().bind(data);
         find(R.id.btn_50_m).setSelected(selectedRadius == 50);
         find(R.id.btn_75_m).setSelected(selectedRadius == 75);
         find(R.id.btn_100_m).setSelected(selectedRadius == 100);
+    }
+
+    private void updateGpsResetPill(boolean visible) {
+        if (!visible) {
+            if (gpsResetPill != null) gpsResetPill.setVisibility(View.GONE);
+            return;
+        }
+        if (gpsResetPill == null || gpsResetPill.getParent() != view()) {
+            TextView pill = new TextView(view().getContext());
+            pill.setGravity(Gravity.CENTER);
+            pill.setText("Ke lokasiku");
+            pill.setContentDescription("Pusatkan zona ke lokasi GPS saat ini");
+            pill.setTextColor(0xff154bad);
+            pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13.5f);
+            pill.setTypeface(getResources().getFont(R.font.nunito_sans_extrabold));
+            pill.setMaxLines(1);
+            pill.setElevation(view().dp(3));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(view().dp(19));
+            bg.setColor(0xf8ffffff);
+            bg.setStroke(Math.round(view().dp(1.5f)), 0xffbfd6fa);
+            pill.setBackground(bg);
+            pill.setOnClickListener(v -> recenterToGps());
+            view().addAt(pill, -1, 248f, 514f, 122f, 38f);
+            gpsResetPill = pill;
+        }
+        gpsResetPill.setVisibility(View.VISIBLE);
     }
 
     private void updateZonePreviewView() {
@@ -1567,6 +1608,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         }
         pickedLat = fix.getLatitude();
         pickedLng = fix.getLongitude();
+        userPickedCenter = false;
         lookupArea(pickedLat, pickedLng);
         mapNeedsRecenter = true;
         refreshMapAndCurrentView();
@@ -1580,7 +1622,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
                 lookupArea(pickedLat, pickedLng);
             } else {
                 if (!precise()) askLocation();
-                toast("Menunggu sinyal GPS atau ketuk peta untuk memilih pusat zona.");
+                toast("Geser atau ketuk peta untuk memilih pusat zona.");
                 return;
             }
         }
@@ -1589,7 +1631,9 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
 
     private void confirmZoneAndOpenLobby() {
         if (busy) return;
-        if (!ensureGpsReady() && (pickedLat == null || pickedLng == null)) return;
+        if (pickedLat == null || pickedLng == null) {
+            if (!ensureGpsReady()) return;
+        }
         if (!socket.isConnected()) {
             toast("Menunggu koneksi server…");
             return;
@@ -1621,6 +1665,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         if (settings != null) {
             pickedLat = settings.optDouble("lat");
             pickedLng = settings.optDouble("lng");
+            userPickedCenter = true;
             selectedRadius = settings.optInt("radius", 100);
             localRoom.zone.setMeters(selectedRadius);
         }

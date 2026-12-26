@@ -99,6 +99,9 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
     private Runnable onCameraMoved;
 
     private boolean created, locationGranted, nativeLocationEnabled, cameraPositioned;
+    private boolean editorPanMode, userPanning;
+    private double editorLat, editorLng;
+    private int editorRadius = 100;
     private int padTop, padBottom;
     private Runnable pendingRender;
 
@@ -208,10 +211,40 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
         map.getUiSettings().setTiltGesturesEnabled(false);
         map.setPadding(0, padTop, 0, padBottom);
         map.setOnMapClickListener(latLng -> {
+            if (editorPanMode) {
+                userPanning = false;
+                editorLat = latLng.latitude;
+                editorLng = latLng.longitude;
+                updateEditorGraphics(latLng, editorRadius);
+                map.animateCamera(CameraUpdateFactory.newLatLng(latLng));
+            }
             if (onPickCenter != null) onPickCenter.accept(latLng.latitude, latLng.longitude);
         });
+        map.setOnCameraMoveStartedListener(reason -> {
+            if (editorPanMode) {
+                userPanning = (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE);
+            } else {
+                userPanning = false;
+            }
+        });
         map.setOnCameraMoveListener(() -> {
+            if (editorPanMode && userPanning && map != null) {
+                LatLng target = map.getCameraPosition().target;
+                editorLat = target.latitude;
+                editorLng = target.longitude;
+                updateEditorGraphics(target, editorRadius);
+            }
             if (onCameraMoved != null) onCameraMoved.run();
+        });
+        map.setOnCameraIdleListener(() -> {
+            if (editorPanMode && userPanning && map != null) {
+                userPanning = false;
+                LatLng target = map.getCameraPosition().target;
+                editorLat = target.latitude;
+                editorLng = target.longitude;
+                updateEditorGraphics(target, editorRadius);
+                if (onPickCenter != null) onPickCenter.accept(target.latitude, target.longitude);
+            }
         });
         applyMyLocation();
         if (pendingRender != null) {
@@ -240,24 +273,38 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
 
     /** Tampilan Atur Zona (C3): lingkaran biru, titik pusat, garis jari-jari, dan pil Radius. */
     void renderZoneEditor(double lat, double lng, int radiusMeters, Location selfFix, boolean recenter) {
+        editorPanMode = true;
+        editorRadius = radiusMeters;
         if (map == null) {
+            editorLat = lat;
+            editorLng = lng;
             pendingRender = () -> renderZoneEditor(lat, lng, radiusMeters, selfFix, true);
             return;
         }
         clearMatchLayers();
-        boolean shifted = false;
-        if (selfFix != null) {
-            float[] dist = new float[1];
-            Location.distanceBetween(lat, lng, selfFix.getLatitude(), selfFix.getLongitude(), dist);
-            shifted = dist[0] > 8f;
+        setNativeLocationVisible(true);
+        if (userPanning && !recenter) {
+            // Jangan tarik balik lingkaran ke titik lama saat jari pengguna sedang menggeser peta.
+            updateEditorGraphics(new LatLng(editorLat, editorLng), radiusMeters);
+            return;
         }
-        setNativeLocationVisible(shifted);
+        editorLat = lat;
+        editorLng = lng;
         LatLng center = new LatLng(lat, lng);
+        updateEditorGraphics(center, radiusMeters);
+        if (recenter || !cameraPositioned) {
+            userPanning = false;
+            frameZone(center, radiusMeters);
+            cameraPositioned = true;
+        }
+    }
+
+    private void updateEditorGraphics(LatLng center, int radiusMeters) {
         updateZoneCircle(center, radiusMeters, TONE_NORMAL, false);
 
-        double cosLat = Math.max(0.2, Math.cos(Math.toRadians(lat)));
-        double edgeLng = lng + (radiusMeters / (111_320.0 * cosLat));
-        LatLng eastEdge = new LatLng(lat, edgeLng);
+        double cosLat = Math.max(0.2, Math.cos(Math.toRadians(center.latitude)));
+        double edgeLng = center.longitude + (radiusMeters / (111_320.0 * cosLat));
+        LatLng eastEdge = new LatLng(center.latitude, edgeLng);
 
         if (radiusLine == null) {
             radiusLine = map.addPolyline(new PolylineOptions()
@@ -273,19 +320,16 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
         centerDotMarker = upsertMarker(centerDotMarker, center, centerDotIcon(), 0.5f, 0.5f, 8f);
         radiusEndMarker = upsertMarker(radiusEndMarker, eastEdge, radiusEndIcon(), 0.5f, 0.5f, 8f);
 
-        LatLng pillPos = new LatLng(lat + (radiusMeters * 0.28) / 111_320.0, lng);
+        LatLng pillPos = new LatLng(center.latitude + (radiusMeters * 0.28) / 111_320.0, center.longitude);
         radiusPillMarker = upsertMarker(radiusPillMarker, pillPos,
                 radiusPillIcon(radiusMeters), 0.5f, 1.0f, 10f);
-
-        if (recenter || !cameraPositioned) {
-            frameZone(center, radiusMeters);
-            cameraPositioned = true;
-        }
     }
 
     /** Tampilan Zona Siap (C4) dan Peta Zona (ZONE_MAP): lingkaran + avatar Kamu di peta. */
     void renderZonePreview(double lat, double lng, int radiusMeters, Location selfFix,
                            boolean dashedBoundary, boolean recenter) {
+        editorPanMode = false;
+        userPanning = false;
         if (map == null) {
             pendingRender = () -> renderZonePreview(lat, lng, radiusMeters, selfFix, dashedBoundary, true);
             return;
@@ -296,6 +340,15 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
         LatLng center = new LatLng(lat, lng);
         updateZoneCircle(center, radiusMeters, TONE_NORMAL, dashedBoundary);
 
+        boolean shifted = false;
+        if (selfFix != null) {
+            float[] dist = new float[1];
+            Location.distanceBetween(lat, lng, selfFix.getLatitude(), selfFix.getLongitude(), dist);
+            shifted = dist[0] > 15f;
+        }
+        if (shifted) {
+            centerDotMarker = upsertMarker(centerDotMarker, center, centerDotIcon(), 0.5f, 0.5f, 8f);
+        }
         LatLng selfPos = selfFix != null ? new LatLng(selfFix.getLatitude(), selfFix.getLongitude()) : center;
         selfMarker = upsertMarker(selfMarker, selfPos, previewFishIcon(), 0.5f, 0.45f, 9f);
 
@@ -308,6 +361,8 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
     /** Tampilan peta selama ronde berlangsung. */
     void renderMatch(JSONObject game, Map<String, JSONObject> members, Location selfFix,
                      String selfRole, int zoneTone, boolean recenter) {
+        editorPanMode = false;
+        userPanning = false;
         if (game == null) return;
         if (map == null) {
             pendingRender = () -> renderMatch(game, members, selfFix, selfRole, zoneTone, true);
