@@ -17,6 +17,27 @@ Lewat terminal:
 
 `compileSdk` dan `targetSdk` 37, `minSdk` 30, Java 11, Android Gradle Plugin 9.4.1.
 
+## Build dan rilis Android
+
+[Workflow Android APK](.github/workflows/android.yml) memakai JDK 17 untuk Gradle, menjalankan unit test, lalu membuat dan memeriksa APK bertanda tangan. Paket Android memakai ID `com.camiyoca.app`.
+
+- **Uji tanpa rilis** lewat **Actions → Android APK → Run workflow** di `main`. Unduh APK dan `SHA256SUMS.txt` dari Artifacts. Build ini memakai `versionCode` 1 dan nama `ci-<nomor run>`.
+- **Rilis** dengan mengirim tag baru dari commit yang sudah diuji. Contoh perintah pertama `git tag v1.0.0` lalu `git push origin v1.0.0`. Workflow mengunggah APK beserta checksum ke Artifacts selama 30 hari dan ke GitHub Releases. Push biasa ke branch tidak membuat rilis.
+- Gunakan tag yang terus meningkat dalam format `vX.Y.Z` tanpa nol di depan. Batas X adalah 2099, Y dan Z masing-masing 999. Nomor versi Android dihitung dengan `X × 1000000 + Y × 1000 + Z + 1`. Contoh `v1.0.0` menghasilkan `versionName` 1.0.0 dan `versionCode` 1000001.
+
+### Penandatanganan dan Firebase
+
+Repository Secrets di **Settings → Secrets and variables → Actions** menyimpan `ANDROID_KEYSTORE_BASE64` (PKCS12 alias `camiyoca`) dan `ANDROID_KEYSTORE_PASSWORD` (sandi yang sama untuk penyimpanan dan kunci). Pertahankan kunci ini agar pemasangan versi baru bisa memperbarui versi sebelumnya. APK debug lokal memakai kunci berbeda sehingga instalasi di perangkat yang sama bisa perlu mencopot aplikasi lama dan menghapus data lokalnya.
+
+Untuk Firebase, daftarkan paket Android beserta sidik jari sertifikat di bawah. Setelah penyedia Google diaktifkan, unduh konfigurasi Android terbaru. Gunakan `app/google-services.json` secara lokal dan isi `GOOGLE_SERVICES_JSON_BASE64` di GitHub dengan Base64 dari berkas yang sama. Gradle menjalankan plugin Google Services hanya jika berkas ada. Konfigurasi ini sendiri belum menghubungkan simulasi akun ke Firebase. Jangan masukkan kredensial akun layanan backend ke aplikasi.
+
+| Sertifikat | SHA-1 | SHA-256 |
+| --- | --- | --- |
+| Rilis GitHub | `D0:C5:F1:91:F5:C1:42:FD:40:D5:CE:18:CA:B4:F3:E9:C0:91:FC:54` | `01:F2:65:A4:C8:F9:8E:18:1C:76:E6:16:BD:D2:AA:46:C9:58:69:66:AF:FE:10:95:78:25:64:C7:79:89:9F:7A` |
+| Debug lokal Andrian | `46:B4:65:5F:0A:EF:AD:17:B0:19:B1:53:C0:FA:02:54:90:EB:6F:43` | `DA:1A:29:71:1C:40:EE:2A:82:06:18:88:01:B0:F1:90:C1:B3:AB:F1:79:91:AF:06:65:41:7C:44:DB:E6:71:EC` |
+
+Pengembang lain bisa melihat sidik jari debug masing-masing dengan `.\gradlew.bat :app:signingReport`.
+
 ## Mencoba
 
 - Saat pertama dibuka, aplikasi membuat dua akun contoh. Data masuknya ada di `res/values/strings_app.xml` pada bagian "Akun contoh". Kamu juga bisa membuat akun baru.
