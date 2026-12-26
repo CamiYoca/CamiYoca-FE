@@ -71,7 +71,7 @@ public final class RoomActivity extends ScreenActivity {
             data.refreshAccount();
             if (data.account() != null && view() != null) view().bind(data);
         });
-        if (LiveActivity.hasSession(this, data.account().id)) openLive(false);
+        if (LiveActivity.hasSession(this, data.account().id)) openLive(false, true);
     }
 
     @Override
@@ -396,8 +396,13 @@ public final class RoomActivity extends ScreenActivity {
             });
 
     private void openLive(boolean impostor) {
+        openLive(impostor, false);
+    }
+
+    private void openLive(boolean impostor, boolean restore) {
         live.launch(new Intent(this, LiveActivity.class)
                 .putExtra("code", room.host ? "" : room.code)
-                .putExtra("impostor", impostor));
+                .putExtra("impostor", impostor)
+                .putExtra("restore", restore));
     }
 }

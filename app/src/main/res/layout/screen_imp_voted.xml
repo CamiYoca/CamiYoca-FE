@@ -298,7 +298,6 @@
         android:contentDescription="@null"
         android:src="@drawable/avatar_pita"
         app:group="art"
-        app:person="3"
         app:layout_x="87dp"
         app:layout_y="241dp" />
 

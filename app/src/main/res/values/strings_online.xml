@@ -1,7 +1,10 @@
 <resources>
     <string name="auth_failed">Gagal masuk. Periksa akun atau koneksi lalu coba lagi.</string>
-    <string name="google_failed">Akun Google belum tersedia. Periksa akun Google di perangkat.</string>
-    <string name="profile_failed">Profil belum tersambung ke server. Coba masuk lagi.</string>
+    <string name="google_failed">Gagal masuk dengan Google. Periksa akun Google dan koneksi lalu coba lagi.</string>
+    <string name="google_no_account">Belum ada akun Google di perangkat ini. Tambah akun di Pengaturan atau masuk dengan email.</string>
+    <string name="google_unavailable">Layanan Google Play tidak tersedia di perangkat ini. Masuk dengan email.</string>
+    <string name="network_error">Koneksi internet terputus. Periksa jaringan lalu coba lagi.</string>
+    <string name="profile_failed">Profil belum tersambung ke server. Coba lagi saat koneksi aktif.</string>
     <string name="profile_save_failed">Nama belum tersimpan di server. Coba lagi.</string>
     <string name="reset_failed">Tautan belum terkirim. Periksa koneksi lalu coba lagi.</string>
     <string name="reset_sent">Jika email terdaftar, cek kotak masuk untuk mengganti kata sandi.</string>

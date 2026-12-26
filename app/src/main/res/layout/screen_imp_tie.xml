@@ -384,7 +384,6 @@
         android:layout_height="86.64dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_pelaut"
-        app:person="0"
         app:layout_x="83.28dp"
         app:layout_y="338.52dp" />
 
@@ -395,7 +394,6 @@
         android:contentDescription="@null"
         android:scaleX="-1"
         android:src="@drawable/avatar_pita"
-        app:person="3"
         app:layout_x="220.08dp"
         app:layout_y="338.52dp" />
 

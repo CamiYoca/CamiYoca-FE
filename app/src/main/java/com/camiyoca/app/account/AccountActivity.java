@@ -9,6 +9,9 @@ import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException;
+import androidx.credentials.exceptions.GetCredentialUnsupportedException;
+import androidx.credentials.exceptions.NoCredentialException;
 
 import com.camiyoca.app.R;
 import com.camiyoca.app.room.RoomActivity;
@@ -19,6 +22,7 @@ import com.camiyoca.app.ui.Screen;
 import com.camiyoca.app.ui.ScreenActivity;
 import com.camiyoca.app.ui.ScreenData;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
@@ -41,7 +45,7 @@ public final class AccountActivity extends ScreenActivity {
         }
         show(Screen.WELCOME, Motion.NONE);
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
-            syncProfile(null);
+            syncProfile(null, true);
         }
     }
 
@@ -175,6 +179,19 @@ public final class AccountActivity extends ScreenActivity {
                 busy = false;
                 Exception error = result.getException();
                 if (error instanceof GetCredentialCancellationException) return;
+                if (error instanceof NoCredentialException) {
+                    Toast.makeText(this, R.string.google_no_account, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (error instanceof GetCredentialProviderConfigurationException
+                        || error instanceof GetCredentialUnsupportedException) {
+                    Toast.makeText(this, R.string.google_unavailable, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (error instanceof FirebaseNetworkException) {
+                    Toast.makeText(this, R.string.network_error, Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if (!google && error instanceof FirebaseAuthInvalidCredentialsException && screen() == Screen.LOGIN) {
                     reject(R.id.input_password, R.string.error_login);
                     return;
@@ -190,17 +207,19 @@ public final class AccountActivity extends ScreenActivity {
             var user = result.getResult().getUser();
             var info = result.getResult().getAdditionalUserInfo();
             String initialName = (info != null && info.isNewUser()) ? defaultName(user) : null;
-            syncProfile(initialName);
+            syncProfile(initialName, false);
         });
     }
 
-    private void syncProfile(String initialName) {
+    private void syncProfile(String initialName, boolean autoResume) {
         busy = true;
         OnlineAccount.sync(app(), null).addOnCompleteListener(result -> {
             if (isFinishing() || isDestroyed()) return;
             if (!result.isSuccessful()) {
                 busy = false;
-                app().session().end();
+                if (isAuthRejected(result.getException())) {
+                    app().session().end();
+                }
                 Toast.makeText(this, R.string.profile_failed, Toast.LENGTH_LONG).show();
                 return;
             }
@@ -220,6 +239,17 @@ public final class AccountActivity extends ScreenActivity {
             app().session().start(email);
             openFrom(RoomActivity.class);
         });
+    }
+
+    private static boolean isAuthRejected(Throwable error) {
+        Throwable cursor = error;
+        for (int depth = 0; cursor != null && depth < 6; depth++) {
+            if (cursor instanceof OnlineAccount.ApiException) {
+                return ((OnlineAccount.ApiException) cursor).status == 401;
+            }
+            cursor = cursor.getCause();
+        }
+        return false;
     }
 
     private static String defaultName(com.google.firebase.auth.FirebaseUser user) {

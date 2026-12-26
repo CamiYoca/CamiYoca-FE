@@ -134,7 +134,13 @@ public final class OnlineAccount {
             return result;
         }
         String json = body == null ? null : body.toString();
-        user.getIdToken(false).addOnCompleteListener(NETWORK, task -> {
+        executeWithToken(user, method, path, json, false, result);
+        return result;
+    }
+
+    private static void executeWithToken(FirebaseUser user, String method, String path, String json,
+                                         boolean retried, CompletableFuture<JSONObject> result) {
+        user.getIdToken(retried).addOnCompleteListener(NETWORK, task -> {
             if (result.isCancelled()) return;
             try {
                 if (!task.isSuccessful()) {
@@ -145,11 +151,16 @@ public final class OnlineAccount {
                 JSONObject data = exchange(method, path, json, token);
                 if (!current(user)) throw new ApiException(401, "Sesi sudah berakhir.");
                 result.complete(data);
+            } catch (ApiException api) {
+                if (api.status == 401 && !retried && current(user)) {
+                    executeWithToken(user, method, path, json, true, result);
+                    return;
+                }
+                result.completeExceptionally(api);
             } catch (Exception error) {
                 result.completeExceptionally(error);
             }
         });
-        return result;
     }
 
     private static boolean current(FirebaseUser user) {

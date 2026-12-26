@@ -42,6 +42,12 @@ final class LiveLobbyBinder {
     private static final int[] VOTE_BUTTON_IDS = {
             R.id.btn_raka, R.id.btn_mira, R.id.btn_dito, R.id.btn_sari};
     private static final String[] VOTE_STATES = {"raka", "mira", "dito", "sari"};
+    private static final int[] SENT_AVATAR_IDS = {
+            R.id.sent_avatar_0, R.id.sent_avatar_1, R.id.sent_avatar_2, R.id.sent_avatar_3, R.id.sent_avatar_4};
+    private static final int[] SENT_BADGE_IDS = {
+            R.id.sent_badge_0, R.id.sent_badge_1, R.id.sent_badge_2, R.id.sent_badge_3, R.id.sent_badge_4};
+    private static final int[] SENT_CHECK_IDS = {
+            R.id.sent_check_0, R.id.sent_check_1, R.id.sent_check_2, R.id.sent_check_3, R.id.sent_check_4};
 
     private LiveLobbyBinder() {}
 
@@ -403,6 +409,113 @@ final class LiveLobbyBinder {
             sendHit.setOnClickListener(ready ? v -> onSubmit.run() : null);
         }
         return candidates;
+    }
+
+    /** Mengisi layar Suara Terkirim dari daftar pemilih aktif dan votedIds server. */
+    static void bindSentVote(DesignLayout view, JSONObject game, Map<String, JSONObject> membersById) {
+        JSONObject meeting = game == null ? null : game.optJSONObject("meeting");
+        JSONArray players = game == null ? null : game.optJSONArray("players");
+        if (meeting == null || players == null) return;
+
+        java.util.Set<String> votedSet = new java.util.HashSet<>();
+        JSONArray votedIds = meeting.optJSONArray("votedIds");
+        if (votedIds != null) {
+            for (int i = 0; i < votedIds.length(); i++) votedSet.add(votedIds.optString(i));
+        }
+
+        List<String> voters = new ArrayList<>();
+        for (int i = 0; i < players.length(); i++) {
+            JSONObject p = players.optJSONObject(i);
+            if (p != null && "active".equals(p.optString("status"))) {
+                voters.add(p.optString("id"));
+            }
+        }
+        // Urutkan yang sudah memilih di kiri, yang masih menunggu di kanan.
+        voters.sort((a, b) -> Boolean.compare(votedSet.contains(b), votedSet.contains(a)));
+
+        int total = voters.size();
+        int done = 0;
+        for (String id : voters) if (votedSet.contains(id)) done++;
+        int remaining = Math.max(0, total - done);
+
+        setText(view, R.id.sent_status, remaining == 0
+                ? "Semua suara sudah masuk…"
+                : remaining == 1 ? "Menunggu 1 pemain lagi…" : "Menunggu " + remaining + " pemain lagi…");
+        setText(view, R.id.sent_count, done + " dari " + total + " pemain sudah memilih");
+
+        for (int i = 0; i < 5; i++) {
+            ImageView av = view.findViewById(SENT_AVATAR_IDS[i]);
+            View badge = view.findViewById(SENT_BADGE_IDS[i]);
+            View check = view.findViewById(SENT_CHECK_IDS[i]);
+            if (i < total) {
+                String id = voters.get(i);
+                JSONObject m = membersById.get(id);
+                int avIdx = m == null ? (i % 6) : Math.floorMod(m.optInt("avatar", i), 6);
+                boolean voted = votedSet.contains(id);
+                if (av != null) {
+                    av.setVisibility(View.VISIBLE);
+                    av.setImageResource(Player.avatar(avIdx));
+                }
+                if (badge != null) {
+                    badge.setVisibility(View.VISIBLE);
+                    badge.setBackgroundResource(voted ? R.drawable.bg_panel_72 : R.drawable.bg_panel_73);
+                }
+                if (check != null) check.setVisibility(voted ? View.VISIBLE : View.GONE);
+                if (i == 4) setDotsVisibility(view, voted ? View.GONE : View.VISIBLE);
+            } else {
+                if (av != null) av.setVisibility(View.GONE);
+                if (badge != null) badge.setVisibility(View.GONE);
+                if (check != null) check.setVisibility(View.GONE);
+                if (i == 4) setDotsVisibility(view, View.GONE);
+            }
+        }
+    }
+
+    private static void setDotsVisibility(DesignLayout view, int visibility) {
+        int[] dots = {R.id.sent_dot_4a, R.id.sent_dot_4b, R.id.sent_dot_4c};
+        for (int id : dots) {
+            View dot = view.findViewById(id);
+            if (dot != null) dot.setVisibility(visibility);
+        }
+    }
+
+    /** Mengisi hasil Suara Seri atau Voting Dilewati dari metadata lastVote server. */
+    static void bindVoteOutcome(DesignLayout view, JSONObject game,
+                                Map<String, JSONObject> membersById, boolean isTie) {
+        JSONObject last = game == null ? null : game.optJSONObject("lastVote");
+        if (last == null) return;
+        if (isTie) {
+            JSONArray tied = last.optJSONArray("tiedIds");
+            if (tied != null && tied.length() >= 2) {
+                String leftId = tied.optString(0);
+                String rightId = tied.optString(1);
+                JSONObject leftM = membersById.get(leftId);
+                JSONObject rightM = membersById.get(rightId);
+                ImageView leftAv = view.findViewById(R.id.ikan_kiri);
+                ImageView rightAv = view.findViewById(R.id.ikan_kanan);
+                if (leftAv != null && leftM != null) {
+                    leftAv.setImageResource(Player.avatar(Math.floorMod(leftM.optInt("avatar", 0), 6)));
+                }
+                if (rightAv != null && rightM != null) {
+                    rightAv.setImageResource(Player.avatar(Math.floorMod(rightM.optInt("avatar", 3), 6)));
+                }
+                String leftName = leftM == null ? "Pemain" : leftM.optString("name", "Pemain");
+                String rightName = rightM == null ? "Pemain" : rightM.optString("name", "Pemain");
+                setText(view, R.id.hasil_voting,
+                        leftName + " dan " + rightName + " imbang. Tidak ada pemain yang keluar.");
+            } else {
+                setText(view, R.id.hasil_voting, "Suara seri. Tidak ada pemain yang keluar.");
+            }
+        } else {
+            int skips = last.optInt("skipCount", 0);
+            int voters = last.optInt("voterCount", 0);
+            if (skips > 0 && voters > 0) {
+                setText(view, R.id.hasil_voting,
+                        skips + " dari " + voters + " pemain memilih melewati voting. Ronde berlanjut.");
+            } else {
+                setText(view, R.id.hasil_voting, "Mayoritas melewati voting. Ronde berlanjut.");
+            }
+        }
     }
 
     static String modeLabel(Context context, String mode) {

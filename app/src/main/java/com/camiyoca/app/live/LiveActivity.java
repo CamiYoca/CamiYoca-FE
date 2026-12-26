@@ -45,6 +45,12 @@ import com.camiyoca.app.ui.RadarSweepView;
 import com.camiyoca.app.ui.Screen;
 import com.camiyoca.app.ui.ScreenActivity;
 import com.camiyoca.app.ui.ScreenData;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -53,9 +59,11 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Pengaturan zona, lobi, dan pertandingan real-time memakai layout referensi DesignLayout
@@ -80,6 +88,8 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     private RoomSocket socket;
     private LiveMapView mapView;
     private LocationManager gps;
+    private FusedLocationProviderClient fusedGps;
+    private LocationCallback fusedCallback;
     private Location fix;
     private Room localRoom;
     private boolean impostorIntent;
@@ -90,6 +100,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     private boolean hasServerClock;
 
     private boolean started, busy, checking = true, leaving, launching;
+    private boolean uiVisible, listeningLocation, keepAliveRunning, restoringSession;
     private boolean editingZone;
     private boolean mapNeedsRecenter = true;
     private Runnable queued;
@@ -147,11 +158,14 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         impostorIntent = getIntent().getBooleanExtra("impostor", false);
         selectedRadius = localRoom.zone.meters();
         gps = getSystemService(LocationManager.class);
+        fusedGps = LocationServices.getFusedLocationProviderClient(this);
         socket = new RoomSocket(this);
         mapView.setLocationPermissionGranted(precise());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         String joinCode = RoomCode.parse(getIntent().getStringExtra("code"));
+        restoringSession = getIntent().getBooleanExtra("restore", false)
+                || (joinCode == null && hasSession(this, userId));
         if (joinCode != null) {
             code = joinCode;
             show(Screen.RESUME, Motion.NONE);
@@ -237,29 +251,84 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
 
     @SuppressLint("MissingPermission")
     private void listen() {
-        if (!started || !precise() || gps == null) return;
+        if (listeningLocation || !started || !precise()) return;
+        listeningLocation = true;
         boolean any = false;
-        if (gps.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            gps.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MS, 0, this);
-            any = true;
+
+        if (fusedGps != null) {
+            try {
+                if (fusedCallback == null) {
+                    fusedCallback = new LocationCallback() {
+                        @Override
+                        public void onLocationResult(LocationResult result) {
+                            Location latest = result == null ? null : result.getLastLocation();
+                            if (latest != null) handleLocation(latest);
+                        }
+                    };
+                }
+                LocationRequest req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, GPS_INTERVAL_MS)
+                        .setMinUpdateIntervalMillis(500L)
+                        .setWaitForAccurateLocation(false)
+                        .build();
+                fusedGps.requestLocationUpdates(req, fusedCallback, Looper.getMainLooper());
+                fusedGps.getLastLocation().addOnSuccessListener(this, cached -> {
+                    if (cached != null && fix == null
+                            && LocationFilter.accept(cached, null, false, SystemClock.elapsedRealtimeNanos())) {
+                        fix = cached;
+                        onInitialFix(cached);
+                    }
+                });
+                any = true;
+            } catch (Exception ignored) {
+                // Fallback ke LocationManager GPS murni bila layanan Play tidak tersedia.
+            }
         }
-        if (gps.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            gps.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, GPS_INTERVAL_MS, 0, this);
-            any = true;
-        }
-        Location cached = gps.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-        if (cached == null && gps.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            cached = gps.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-        }
-        if (cached == null) {
-            cached = gps.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER);
-        }
-        if (cached != null && fix == null) {
-            onInitialFix(cached);
+
+        if (gps != null) {
+            if (gps.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                gps.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MS, 0, this);
+                any = true;
+            }
+            if (fix == null) {
+                Location cached = gps.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                if (cached == null) cached = gps.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER);
+                if (cached != null
+                        && LocationFilter.accept(cached, null, false, SystemClock.elapsedRealtimeNanos())) {
+                    fix = cached;
+                    onInitialFix(cached);
+                }
+            }
         }
         if (!any && screen() == Screen.DRAW) {
             setText(R.id.nama_lokasi, "Aktifkan GPS");
         }
+    }
+
+    private void stopLocation() {
+        if (!listeningLocation) return;
+        listeningLocation = false;
+        if (fusedGps != null && fusedCallback != null) {
+            try {
+                fusedGps.removeLocationUpdates(fusedCallback);
+            } catch (Exception ignored) {
+                // Abaikan jika layanan sudah dilepas.
+            }
+        }
+        if (gps != null) gps.removeUpdates(this);
+    }
+
+    private void updateKeepAlive() {
+        if (started && tracking() && precise() && !leaving && !isFinishing()) {
+            if (!keepAliveRunning) keepAliveRunning = MatchKeepAliveService.start(this);
+        } else {
+            stopKeepAlive();
+        }
+    }
+
+    private void stopKeepAlive() {
+        if (!keepAliveRunning) return;
+        keepAliveRunning = false;
+        MatchKeepAliveService.stop(this);
     }
 
     private void onInitialFix(Location location) {
@@ -274,22 +343,24 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
 
     @Override
     public void onLocationChanged(Location location) {
-        if (fix != null
-                && LocationManager.GPS_PROVIDER.equals(fix.getProvider())
-                && !LocationManager.GPS_PROVIDER.equals(location.getProvider())
-                && SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos() < 3_000_000_000L) {
+        handleLocation(location);
+    }
+
+    private void handleLocation(Location location) {
+        if (!LocationFilter.accept(location, fix, tracking(), SystemClock.elapsedRealtimeNanos())) {
             return;
         }
         boolean first = fix == null;
         fix = location;
         if (first) onInitialFix(location);
-        else refreshMapAndCurrentView();
+        else if (uiVisible) refreshMapAndCurrentView();
         pushGps();
     }
 
     private boolean fresh() {
         return fix != null && precise()
-                && SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos() < 5_000_000_000L;
+                && SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos()
+                < LocationFilter.FRESH_FIX_MS * 1_000_000L;
     }
 
     @Override
@@ -300,11 +371,19 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
             mapView.setLocationPermissionGranted(precise());
             mapView.dispatchStart();
         }
+        boolean alreadyAlive = started && socket.isConnected();
         started = true;
-        sync.invalidate();
-        sync.resetCadence();
+        uiVisible = true;
         listen();
-        socket.start();
+        if (!alreadyAlive) {
+            sync.invalidate();
+            sync.resetCadence();
+            socket.start();
+        } else {
+            refreshMapAndCurrentView();
+            scheduleGpsTick();
+        }
+        updateKeepAlive();
     }
 
     @Override
@@ -321,22 +400,34 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
 
     @Override
     protected void onStop() {
-        started = false;
-        busy = false;
-        launching = false;
-        sync.invalidate();
-        queued = null;
-        handler.removeCallbacks(gpsTick);
-        handler.removeCallbacks(retrySync);
-        if (socket != null) socket.stop();
-        if (gps != null) gps.removeUpdates(this);
+        uiVisible = false;
         if (mapView != null) mapView.dispatchStop();
-        closePuzzle();
+        boolean stayAlive = keepAliveRunning && tracking() && !leaving
+                && !isFinishing() && !isChangingConfigurations();
+        if (!stayAlive) {
+            started = false;
+            busy = false;
+            launching = false;
+            sync.invalidate();
+            queued = null;
+            handler.removeCallbacks(gpsTick);
+            handler.removeCallbacks(retrySync);
+            if (socket != null) socket.stop();
+            stopLocation();
+            stopKeepAlive();
+            closePuzzle();
+        }
         super.onStop();
     }
 
     @Override
     protected void onDestroy() {
+        started = false;
+        handler.removeCallbacks(gpsTick);
+        handler.removeCallbacks(retrySync);
+        if (socket != null) socket.stop();
+        stopLocation();
+        stopKeepAlive();
         closePuzzle();
         if (mapView != null) mapView.dispatchDestroy();
         super.onDestroy();
@@ -379,10 +470,12 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         long now = SystemClock.elapsedRealtime();
         if (sync.shouldSendLocationAt(true, fresh(), now, GPS_MIN_GAP_MS)) {
             sync.markLocationSent(now);
-            send("action", new JSONObject(Map.of(
-                    "type", "location",
-                    "lat", fix.getLatitude(),
-                    "lng", fix.getLongitude())));
+            Map<String, Object> body = new HashMap<>();
+            body.put("type", "location");
+            body.put("lat", fix.getLatitude());
+            body.put("lng", fix.getLongitude());
+            if (fix.hasAccuracy()) body.put("accuracy", (double) fix.getAccuracy());
+            send("action", new JSONObject(body));
         } else {
             scheduleGpsTick();
         }
@@ -510,6 +603,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         }
 
         renderState();
+        updateKeepAlive();
         scheduleGpsTick();
     }
 
@@ -586,6 +680,10 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
                     if (join != null) {
                         code = join;
                         send("join", null);
+                    } else if (restoringSession) {
+                        toast("Room sebelumnya sudah berakhir.");
+                        closeRoom();
+                        return;
                     } else if (screen() != Screen.DRAW && screen() != Screen.ZONE) {
                         show(Screen.DRAW, Motion.FADE);
                     }
@@ -768,7 +866,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
             }
             JSONObject mission = game.optJSONObject("mission");
             boolean nearMission = mission != null && fix != null
-                    && fix.distanceTo(LiveLocation.point(mission)) <= 5.0f;
+                    && fix.distanceTo(LiveLocation.point(mission)) <= missionReachMeters();
             if ("ghost".equals(myStatus)) return nearMission ? Screen.SPIRIT_READY : Screen.SPIRIT_MAP;
             return nearMission ? Screen.CREW_READY : Screen.CREW_MAP;
         }
@@ -1094,6 +1192,11 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
             }
         }
 
+        if (s == Screen.VOTE_SENT) {
+            LiveLobbyBinder.bindSentVote(view(), game, membersById);
+            return;
+        }
+
         if (s == Screen.VOTE) {
             LiveLobbyBinder.bindVoting(view(), game, userId, membersById,
                     voteSelectedId, voteSkipSelected,
@@ -1254,26 +1357,22 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         setText(R.id.jam_ronde, clock);
         setText(R.id.jam_impostor, clock);
 
-        // Hitung jumlah Runner aktif & total Runner dari snapshot server asli
+        // Hitung jumlah Runner aktif & total Runner dari counts server (akurat termasuk Infection).
         JSONArray players = game.optJSONArray("players");
-        int totalRunners = 0, activeRunners = 0, totalTags = 0;
-        if (players != null) {
+        int totalRunners = 0, activeRunners = 0;
+        JSONObject counts = game.optJSONObject("counts");
+        if (counts != null) {
+            activeRunners = Math.max(0, counts.optInt("runners", 0));
+            totalRunners = Math.max(1, counts.optInt("totalRunners", 1));
+        } else if (players != null) {
             int total = players.length();
             int hunters = 0;
-            for (int i = 0; i < total; i++) {
-                JSONObject p = players.optJSONObject(i);
-                if (p == null) continue;
-                String r = p.optString("role");
-                if ("hunter".equals(r)) hunters++;
-            }
-            // Saat ronde berjalan, peran lawan tersembunyi di players[], jadi pakai total - 1 untuk Classic/dll.
             int activeCount = 0;
             for (int i = 0; i < total; i++) {
                 JSONObject p = players.optJSONObject(i);
                 if (p == null) continue;
-                String st = p.optString("status");
-                if ("active".equals(st)) activeCount++;
-                else if ("ghost".equals(st) || "out".equals(st)) totalTags++;
+                if ("hunter".equals(p.optString("role"))) hunters++;
+                if ("active".equals(p.optString("status"))) activeCount++;
             }
             totalRunners = Math.max(1, total - Math.max(1, hunters));
             activeRunners = Math.max(0, Math.min(totalRunners, activeCount - Math.max(1, hunters)));
@@ -1416,10 +1515,10 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
                 break;
             }
             case VOTE_TIE:
-                setText(R.id.hasil_voting, "Suara seri. Tidak ada pemain yang keluar.");
+                LiveLobbyBinder.bindVoteOutcome(view(), game, membersById, true);
                 break;
             case VOTE_SKIPPED:
-                setText(R.id.hasil_voting, "Mayoritas melewati voting. Ronde berlanjut.");
+                LiveLobbyBinder.bindVoteOutcome(view(), game, membersById, false);
                 break;
             default:
                 break;
@@ -1441,9 +1540,10 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         }
         int dist = fix == null ? -1 : Math.round(fix.distanceTo(LiveLocation.point(mission)));
         if (dist >= 0) {
-            setText(R.id.info_pos, dist <= 5
+            float reach = missionReachMeters();
+            setText(R.id.info_pos, dist <= reach
                     ? "Kamu sudah sampai (" + dist + " m). Berhenti untuk main."
-                    : "Dekati ikon misi (" + dist + " m lagi) hingga 5 m.");
+                    : "Dekati ikon misi (" + dist + " m lagi) hingga " + Math.round(reach) + " m.");
         }
     }
 
@@ -1735,9 +1835,21 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     private void openImpostorDecoyMission() {
         if (state == null || state.isNull("game") || puzzle != null) return;
         JSONObject game = state.optJSONObject("game");
+        JSONObject mission = game.optJSONObject("mission");
+        int id = mission == null ? 1 : mission.optInt("missionId", 1);
+        int clamped = Math.max(1, Math.min(MissionType.values().length, id));
         String remaining = LiveLobbyBinder.formatMmSs(Math.max(0L, game.optLong("endsAt") - serverNow()));
-        LiveMission dialog = new LiveMission(this, 1, "impostor", "active", remaining,
-                () -> toast("Misi pengalih selesai."));
+        LiveMission dialog = new LiveMission(this, clamped, "impostor", "active", remaining, () -> {
+            JSONObject latestGame = state == null ? null : state.optJSONObject("game");
+            JSONObject latestMission = latestGame == null ? null : latestGame.optJSONObject("mission");
+            boolean near = latestMission != null && fix != null
+                    && fix.distanceTo(LiveLocation.point(latestMission)) <= missionReachMeters();
+            if (near && latestMission.optInt("missionId", clamped) == clamped) {
+                sendGameAction("mission", clamped);
+            } else {
+                toast("Misi pengalih selesai.");
+            }
+        });
         puzzle = dialog;
         dialog.setOnDismissListener(d -> {
             if (puzzle == dialog) puzzle = null;
@@ -1859,15 +1971,29 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         return "active";
     }
 
+    private float missionReachMeters() {
+        float acc = fix != null && fix.hasAccuracy() ? fix.getAccuracy() : 0f;
+        return LocationFilter.missionReachMeters(acc);
+    }
+
     private List<String> activeTargets(JSONObject game, String requiredStatus) {
         List<String> out = new ArrayList<>();
         JSONArray players = game.optJSONArray("players");
         if (players == null) return out;
+        Set<String> excluded = new HashSet<>();
+        excluded.add(userId);
+        JSONObject self = game.optJSONObject("self");
+        if (self != null && "active".equals(requiredStatus)) {
+            JSONArray allies = self.optJSONArray("allies");
+            if (allies != null) {
+                for (int i = 0; i < allies.length(); i++) excluded.add(allies.optString(i));
+            }
+        }
         for (int i = 0; i < players.length(); i++) {
             JSONObject p = players.optJSONObject(i);
             if (p == null) continue;
             String id = p.optString("id");
-            if (!userId.equals(id) && requiredStatus.equals(p.optString("status"))) out.add(id);
+            if (!excluded.contains(id) && requiredStatus.equals(p.optString("status"))) out.add(id);
         }
         return out;
     }
@@ -1947,6 +2073,8 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     private void closeRoom() {
         forget();
         closePuzzle();
+        stopLocation();
+        stopKeepAlive();
         if (socket != null) socket.stop();
         setResult(RESULT_OK);
         finish();

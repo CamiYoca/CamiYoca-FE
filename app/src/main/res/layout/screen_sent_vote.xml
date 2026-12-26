@@ -71,6 +71,7 @@
         app:layout_y="349.07dp" />
 
     <TextView
+        android:id="@+id/sent_status"
         android:layout_width="350dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_semibold"
@@ -83,15 +84,16 @@
         app:layout_y="394.91dp" />
 
     <ImageView
+        android:id="@+id/sent_avatar_0"
         android:layout_width="59dp"
         android:layout_height="59dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_pelaut"
-        app:person="0"
         app:layout_x="32dp"
         app:layout_y="475dp" />
 
     <View
+        android:id="@+id/sent_badge_0"
         android:layout_width="25dp"
         android:layout_height="25dp"
         android:background="@drawable/bg_panel_72"
@@ -99,6 +101,7 @@
         app:layout_y="512dp" />
 
     <ImageView
+        android:id="@+id/sent_check_0"
         android:layout_width="17dp"
         android:layout_height="13dp"
         android:contentDescription="@null"
@@ -107,15 +110,16 @@
         app:layout_y="518dp" />
 
     <ImageView
+        android:id="@+id/sent_avatar_1"
         android:layout_width="59dp"
         android:layout_height="59dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_kilat"
-        app:person="2"
         app:layout_x="99dp"
         app:layout_y="475dp" />
 
     <View
+        android:id="@+id/sent_badge_1"
         android:layout_width="25dp"
         android:layout_height="25dp"
         android:background="@drawable/bg_panel_72"
@@ -123,6 +127,7 @@
         app:layout_y="512dp" />
 
     <ImageView
+        android:id="@+id/sent_check_1"
         android:layout_width="17dp"
         android:layout_height="13dp"
         android:contentDescription="@null"
@@ -131,15 +136,16 @@
         app:layout_y="518dp" />
 
     <ImageView
+        android:id="@+id/sent_avatar_2"
         android:layout_width="59dp"
         android:layout_height="59dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_pita"
-        app:person="3"
         app:layout_x="166dp"
         app:layout_y="475dp" />
 
     <View
+        android:id="@+id/sent_badge_2"
         android:layout_width="25dp"
         android:layout_height="25dp"
         android:background="@drawable/bg_panel_72"
@@ -147,6 +153,7 @@
         app:layout_y="512dp" />
 
     <ImageView
+        android:id="@+id/sent_check_2"
         android:layout_width="17dp"
         android:layout_height="13dp"
         android:contentDescription="@null"
@@ -155,15 +162,16 @@
         app:layout_y="518dp" />
 
     <ImageView
+        android:id="@+id/sent_avatar_3"
         android:layout_width="59dp"
         android:layout_height="59dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_topi"
-        app:person="4"
         app:layout_x="233dp"
         app:layout_y="475dp" />
 
     <View
+        android:id="@+id/sent_badge_3"
         android:layout_width="25dp"
         android:layout_height="25dp"
         android:background="@drawable/bg_panel_72"
@@ -171,6 +179,7 @@
         app:layout_y="512dp" />
 
     <ImageView
+        android:id="@+id/sent_check_3"
         android:layout_width="17dp"
         android:layout_height="13dp"
         android:contentDescription="@null"
@@ -179,22 +188,34 @@
         app:layout_y="518dp" />
 
     <ImageView
+        android:id="@+id/sent_avatar_4"
         android:layout_width="59dp"
         android:layout_height="59dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_raja"
-        app:person="5"
         app:layout_x="300dp"
         app:layout_y="475dp" />
 
     <View
+        android:id="@+id/sent_badge_4"
         android:layout_width="25dp"
         android:layout_height="25dp"
         android:background="@drawable/bg_panel_73"
         app:layout_x="331dp"
         app:layout_y="512dp" />
 
+    <ImageView
+        android:id="@+id/sent_check_4"
+        android:layout_width="17dp"
+        android:layout_height="13dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bentuk_sudah_memilih"
+        android:visibility="gone"
+        app:layout_x="335dp"
+        app:layout_y="518dp" />
+
     <View
+        android:id="@+id/sent_dot_4a"
         android:layout_width="3dp"
         android:layout_height="3dp"
         android:background="@drawable/bg_panel_74"
@@ -202,6 +223,7 @@
         app:layout_y="523dp" />
 
     <View
+        android:id="@+id/sent_dot_4b"
         android:layout_width="3dp"
         android:layout_height="3dp"
         android:background="@drawable/bg_panel_74"
@@ -209,6 +231,7 @@
         app:layout_y="523dp" />
 
     <View
+        android:id="@+id/sent_dot_4c"
         android:layout_width="3dp"
         android:layout_height="3dp"
         android:background="@drawable/bg_panel_74"
@@ -216,6 +239,7 @@
         app:layout_y="523dp" />
 
     <TextView
+        android:id="@+id/sent_count"
         android:layout_width="350dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_black"
