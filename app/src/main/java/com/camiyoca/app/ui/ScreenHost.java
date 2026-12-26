@@ -34,7 +34,7 @@ public final class ScreenHost extends FrameLayout {
     private static final PathInterpolator EASE_IN = new PathInterpolator(.42f, 0f, .85f, .56f);
 
     private LayoutInflater inflater;
-    private float offsetX, offsetY, sheetInset;
+    private float offsetX, offsetY, sheetInset, designScale = 1f;
 
     private DesignLayout current;
     private View leaving;
@@ -70,6 +70,7 @@ public final class ScreenHost extends FrameLayout {
         Configuration design = new Configuration(activity.getResources().getConfiguration());
         design.densityDpi = Math.max(1, (int) (scale * 160));
         scale = design.densityDpi / 160f;
+        designScale = scale;
         Context scaled = new ContextThemeWrapper(
                 activity.createConfigurationContext(design), R.style.Theme_CamiYoca);
         inflater = activity.getLayoutInflater().cloneInContext(scaled);
@@ -77,6 +78,22 @@ public final class ScreenHost extends FrameLayout {
         offsetX = (bounds.width() - DesignLayout.DESIGN_WIDTH * scale) / 2;
         offsetY = Math.max(0, bars.top - DESIGN_STATUS * scale);
         sheetInset = Math.max(0, bars.bottom - DESIGN_NAVIGATION * scale);
+    }
+
+    public void setTransparentBackdrop(boolean transparent) {
+        setBackgroundColor(transparent ? android.graphics.Color.TRANSPARENT : getContext().getColor(R.color.surface));
+    }
+
+    public float screenX(float designX) {
+        return offsetX + designX * designScale;
+    }
+
+    public float screenY(float designY) {
+        return offsetY + designY * designScale;
+    }
+
+    public float designScale() {
+        return designScale;
     }
 
     DesignLayout inflate(@LayoutRes int layout) {

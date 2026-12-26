@@ -73,22 +73,25 @@
         app:layout_y="64dp" />
 
     <View
-        android:layout_width="144dp"
-        android:layout_height="24dp"
+        android:id="@+id/bg_lokasi"
+        android:layout_width="196dp"
+        android:layout_height="26dp"
         android:background="@drawable/bg_taman_mentari"
-        app:layout_x="123dp"
-        app:layout_y="121dp" />
+        app:layout_x="97dp"
+        app:layout_y="120dp" />
 
     <TextView
-        android:layout_width="144dp"
+        android:id="@+id/nama_lokasi"
+        android:layout_width="184dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:gravity="center_horizontal"
         android:maxLines="1"
         android:text="@string/taman_mentari"
         android:textColor="#142344"
         android:textSize="13dp"
-        app:layout_x="123dp"
+        app:layout_x="103dp"
         app:layout_y="123.63dp" />
 
     <ImageView
@@ -165,6 +168,7 @@
         app:layout_y="341.45dp" />
 
     <View
+        android:id="@+id/panel_bawah"
         android:layout_width="390dp"
         android:layout_height="287dp"
         android:background="@drawable/bg_panel_pertandingan"
@@ -189,8 +193,10 @@
         app:layout_y="604.28dp" />
 
     <TextView
+        android:id="@+id/petunjuk_zona"
         android:layout_width="350dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_semibold"
         android:maxLines="1"
         android:text="@string/ketuk_peta_untuk_memindahkan_titik_tenga"
@@ -350,6 +356,15 @@
         android:contentDescription="@string/t_100_m"
         app:layout_x="260dp"
         app:layout_y="669dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_pusat_gps"
+        android:layout_width="196dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/move_center"
+        app:layout_x="97dp"
+        app:layout_y="110dp" />
 
     <View
         style="@style/Hotspot"

@@ -307,6 +307,7 @@
         app:layout_y="110.82dp" />
 
     <TextView
+        android:id="@+id/jumlah_runner"
         android:layout_width="102dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_black"

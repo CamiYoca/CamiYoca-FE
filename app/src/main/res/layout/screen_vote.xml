@@ -124,17 +124,19 @@
         app:layout_y="272dp" />
 
     <ImageView
+        android:id="@+id/vote_avatar_0"
         android:layout_width="88dp"
         android:layout_height="88dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_kilat"
-        app:person="2"
         app:layout_x="60dp"
         app:layout_y="207dp" />
 
     <TextView
+        android:id="@+id/nama_kandidat_0"
         android:layout_width="156dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_black"
         android:gravity="center_horizontal"
         android:importantForAccessibility="no"
@@ -186,8 +188,10 @@
         app:layout_y="237dp" />
 
     <TextView
+        android:id="@+id/nama_kandidat_0_2"
         android:layout_width="156dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_black"
         android:gravity="center_horizontal"
         android:importantForAccessibility="no"
@@ -273,11 +277,11 @@
         app:layout_y="272dp" />
 
     <ImageView
+        android:id="@+id/vote_avatar_1"
         android:layout_width="88dp"
         android:layout_height="88dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_pita"
-        app:person="3"
         app:layout_x="242dp"
         app:layout_y="207dp" />
 
@@ -424,17 +428,19 @@
         app:layout_y="413dp" />
 
     <ImageView
+        android:id="@+id/vote_avatar_2"
         android:layout_width="88dp"
         android:layout_height="88dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_topi"
-        app:person="4"
         app:layout_x="60dp"
         app:layout_y="348dp" />
 
     <TextView
+        android:id="@+id/nama_kandidat_2"
         android:layout_width="156dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_black"
         android:gravity="center_horizontal"
         android:importantForAccessibility="no"
@@ -486,8 +492,10 @@
         app:layout_y="378dp" />
 
     <TextView
+        android:id="@+id/nama_kandidat_2_2"
         android:layout_width="156dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_black"
         android:gravity="center_horizontal"
         android:importantForAccessibility="no"
@@ -573,17 +581,19 @@
         app:layout_y="413dp" />
 
     <ImageView
+        android:id="@+id/vote_avatar_3"
         android:layout_width="88dp"
         android:layout_height="88dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_raja"
-        app:person="5"
         app:layout_x="242dp"
         app:layout_y="348dp" />
 
     <TextView
+        android:id="@+id/nama_kandidat_3"
         android:layout_width="156dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_black"
         android:gravity="center_horizontal"
         android:importantForAccessibility="no"
@@ -635,8 +645,10 @@
         app:layout_y="378dp" />
 
     <TextView
+        android:id="@+id/nama_kandidat_3_2"
         android:layout_width="156dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_black"
         android:gravity="center_horizontal"
         android:importantForAccessibility="no"
@@ -692,11 +704,11 @@
         app:layout_y="554dp" />
 
     <ImageView
+        android:id="@+id/vote_avatar_self"
         android:layout_width="88dp"
         android:layout_height="88dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_pelaut"
-        app:person="0"
         app:layout_x="60dp"
         app:layout_y="489dp" />
 
@@ -776,11 +788,11 @@
         app:layout_y="554dp" />
 
     <ImageView
+        android:id="@+id/vote_avatar_victim"
         android:layout_width="88dp"
         android:layout_height="88dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_melati"
-        app:person="1"
         app:layout_x="242dp"
         app:layout_y="489dp" />
 

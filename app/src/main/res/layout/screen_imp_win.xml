@@ -222,15 +222,20 @@
         app:layout_x="161dp"
         app:layout_y="456.04dp" />
 
-    <ImageView
-        android:id="@+id/nama_impostor"
-        android:layout_width="132dp"
-        android:layout_height="41dp"
+    <TextView
+        android:id="@+id/nama_impostor_teks"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
         android:accessibilityHeading="true"
-        android:contentDescription="@string/kamu"
-        android:src="@drawable/judul_kamu"
-        app:layout_x="129.23dp"
-        app:layout_y="529.38dp" />
+        android:ellipsize="end"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/impostor"
+        android:textColor="#142344"
+        android:textSize="34dp"
+        app:layout_x="20dp"
+        app:layout_y="524dp" />
 
     <TextView
         android:id="@+id/keterangan_pemain"

@@ -41,7 +41,7 @@ public final class AccountActivity extends ScreenActivity {
         }
         show(Screen.WELCOME, Motion.NONE);
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
-            syncProfile(null, false);
+            syncProfile(null);
         }
     }
 
@@ -187,26 +187,59 @@ public final class AccountActivity extends ScreenActivity {
                         ? R.string.google_failed : R.string.auth_failed, Toast.LENGTH_LONG).show();
                 return;
             }
+            var user = result.getResult().getUser();
             var info = result.getResult().getAdditionalUserInfo();
-            syncProfile(null, info != null && info.isNewUser());
+            String initialName = (info != null && info.isNewUser()) ? defaultName(user) : null;
+            syncProfile(initialName);
         });
     }
 
-    private void syncProfile(String name, boolean chooseName) {
+    private void syncProfile(String initialName) {
         busy = true;
-        OnlineAccount.sync(app(), name).addOnCompleteListener(result -> {
+        OnlineAccount.sync(app(), null).addOnCompleteListener(result -> {
             if (isFinishing() || isDestroyed()) return;
-            busy = false;
             if (!result.isSuccessful()) {
-                if (name == null) app().session().end();
-                Toast.makeText(this, name == null ? R.string.profile_failed : R.string.profile_save_failed,
-                        Toast.LENGTH_LONG).show();
+                busy = false;
+                app().session().end();
+                Toast.makeText(this, R.string.profile_failed, Toast.LENGTH_LONG).show();
                 return;
             }
-            app().session().start(result.getResult());
-            if (chooseName) open(Screen.PLAYER, Motion.FADE);
-            else openFrom(RoomActivity.class);
+            String email = result.getResult();
+            Account saved = app().accounts().find(email);
+            if (initialName != null && saved != null
+                    && getString(R.string.default_name).equals(saved.name)) {
+                OnlineAccount.sync(app(), initialName).addOnCompleteListener(renamed -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    busy = false;
+                    app().session().start(renamed.isSuccessful() ? renamed.getResult() : email);
+                    openFrom(RoomActivity.class);
+                });
+                return;
+            }
+            busy = false;
+            app().session().start(email);
+            openFrom(RoomActivity.class);
         });
+    }
+
+    private static String defaultName(com.google.firebase.auth.FirebaseUser user) {
+        if (user == null) return null;
+        String display = user.getDisplayName();
+        if (display != null && !display.trim().isEmpty()) {
+            String first = display.trim().split("\\s+")[0].replaceAll("[\\p{Cc}\\p{Cf}]", "");
+            if (!first.isEmpty()) return first.length() > 10 ? first.substring(0, 10) : first;
+        }
+        String email = user.getEmail();
+        if (email != null) {
+            int at = email.indexOf('@');
+            String local = (at > 0 ? email.substring(0, at) : email).trim();
+            String token = local.split("[._+-]+")[0].replaceAll("[\\p{Cc}\\p{Cf}]", "");
+            if (!token.isEmpty()) {
+                String clean = token.length() > 10 ? token.substring(0, 10) : token;
+                return Character.toUpperCase(clean.charAt(0)) + clean.substring(1);
+            }
+        }
+        return null;
     }
 
     private void leaveName() {
@@ -217,7 +250,17 @@ public final class AccountActivity extends ScreenActivity {
 
     private void finishRegistration(String name) {
         if (busy) return;
-        syncProfile(name, false);
+        busy = true;
+        OnlineAccount.sync(app(), name).addOnCompleteListener(result -> {
+            if (isFinishing() || isDestroyed()) return;
+            busy = false;
+            if (!result.isSuccessful()) {
+                Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
+                return;
+            }
+            app().session().start(result.getResult());
+            openFrom(RoomActivity.class);
+        });
     }
 
     private void requestReset() {

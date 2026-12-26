@@ -61,6 +61,7 @@
         app:layout_y="422.77dp" />
 
     <TextView
+        android:id="@+id/kode_room"
         android:layout_width="215dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_extrabold"
@@ -91,8 +92,10 @@
         app:layout_y="494.77dp" />
 
     <TextView
+        android:id="@+id/nama_lokasi"
         android:layout_width="215dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:gravity="end"
         android:maxLines="1"

@@ -208,6 +208,7 @@
         app:layout_y="199.45dp" />
 
     <View
+        android:id="@+id/kartu_target"
         android:layout_width="224dp"
         android:layout_height="86dp"
         android:background="@drawable/bg_panel_42"
@@ -215,8 +216,10 @@
         app:layout_y="267dp" />
 
     <TextView
+        android:id="@+id/target_nama"
         android:layout_width="129dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_black"
         android:maxLines="1"
         android:text="@string/naya"
@@ -226,6 +229,7 @@
         app:layout_y="281.54dp" />
 
     <TextView
+        android:id="@+id/target_jarak"
         android:layout_width="134dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_extrabold"
@@ -294,13 +298,22 @@
         app:layout_y="752.22dp" />
 
     <ImageView
+        android:id="@+id/target_avatar"
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_melati"
-        app:person="1"
         app:layout_x="94dp"
         app:layout_y="281dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_ganti_target"
+        android:layout_width="224dp"
+        android:layout_height="86dp"
+        android:contentDescription="Ganti target"
+        app:layout_x="83dp"
+        app:layout_y="267dp" />
 
     <View
         style="@style/Hotspot"

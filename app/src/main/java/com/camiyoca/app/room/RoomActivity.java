@@ -25,6 +25,9 @@ import com.camiyoca.app.game.GameMode;
 import com.camiyoca.app.game.Room;
 import com.camiyoca.app.game.RoomCode;
 import com.camiyoca.app.game.TagRange;
+import com.camiyoca.app.live.LiveActivity;
+import com.camiyoca.app.mission.Mission;
+import com.camiyoca.app.mission.MissionType;
 import com.camiyoca.app.ui.DesignLayout;
 import com.camiyoca.app.ui.FieldError;
 import com.camiyoca.app.ui.Motion;
@@ -32,18 +35,24 @@ import com.camiyoca.app.ui.Screen;
 import com.camiyoca.app.ui.ScreenActivity;
 import com.camiyoca.app.ui.ScreenData;
 
-import com.camiyoca.app.live.LiveActivity;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 
 import java.util.Locale;
 
-/** Beranda, profil, pengaturan room, dan lobi. */
+/** Beranda, profil, pengaturan room, aturan Impostor, dan latihan misi. */
 public final class RoomActivity extends ScreenActivity {
+    private static final int[] TRAINING_BUTTONS = {
+            R.id.btn_sambungkan_sinyal, R.id.btn_kunci_frekuensi, R.id.btn_sambungkan_kabel,
+            R.id.btn_ingat_urutan, R.id.btn_kalibrasi_radar, R.id.btn_susun_fragmen,
+            R.id.btn_tangkap_ikan, R.id.btn_buka_brankas, R.id.btn_cari_yang_berbeda,
+            R.id.btn_urutkan_gelembung};
+
     private RoomData data;
     private Room room;
     private boolean renaming;
+    private MissionType training = MissionType.SIGNAL;
     /** Tujuan setelah pemain menyetujui aturan aman. */
     private Screen afterSafety = Screen.MODES;
 
@@ -57,7 +66,19 @@ public final class RoomActivity extends ScreenActivity {
             return;
         }
         show(Screen.HOME, Motion.NONE);
+        OnlineAccount.sync(app(), null).addOnSuccessListener(this, ignored -> {
+            if (isDestroyed() || isFinishing()) return;
+            data.refreshAccount();
+            if (data.account() != null && view() != null) view().bind(data);
+        });
         if (LiveActivity.hasSession(this, data.account().id)) openLive(false);
+    }
+
+    @Override
+    protected DesignLayout createView(Screen next) {
+        DesignLayout view = super.createView(next);
+        if (next == Screen.TRAINING_MISSION) addBoard(training.layout, view);
+        return view;
     }
 
     @Override
@@ -123,6 +144,33 @@ public final class RoomActivity extends ScreenActivity {
                 room.leaveSeats();
                 bindCode();
                 break;
+            case IMP_RULES:
+                room.leaveSeats();
+                click(R.id.btn_buka_lobi, () -> {
+                    room.code = "";
+                    openLive(true);
+                });
+                click(R.id.btn_latihan_misi, () -> show(Screen.TRAINING, Motion.FORWARD));
+                break;
+            case TRAINING:
+                bindTraining();
+                break;
+            case TRAINING_MISSION:
+                training.create().attach(view, new Mission.Host() {
+                    @Override
+                    public void later(long delayMs, Runnable action) {
+                        RoomActivity.this.later(delayMs, action);
+                    }
+
+                    @Override
+                    public void onMissionSolved() {
+                        show(Screen.MISSION_SUCCESS, Motion.REVEAL);
+                    }
+                });
+                break;
+            case MISSION_SUCCESS:
+                click(R.id.btn_pilih_misi_lain, () -> show(Screen.TRAINING, Motion.BACK));
+                break;
             default:
                 throw new IllegalStateException("Bukan layar room: " + screen);
         }
@@ -140,7 +188,15 @@ public final class RoomActivity extends ScreenActivity {
                 show(Screen.PROFILE, Motion.DOWN);
                 return true;
             case CONFIG:
+            case IMP_RULES:
                 show(Screen.MODES, Motion.BACK);
+                return true;
+            case TRAINING:
+                show(Screen.IMP_RULES, Motion.BACK);
+                return true;
+            case TRAINING_MISSION:
+            case MISSION_SUCCESS:
+                show(Screen.TRAINING, Motion.BACK);
                 return true;
             default:
                 show(Screen.HOME, Motion.BACK);
@@ -225,7 +281,17 @@ public final class RoomActivity extends ScreenActivity {
             room.shuffleMode();
             show(Screen.CONFIG, Motion.FORWARD);
         });
-        click(R.id.btn_impostor, () -> { room.code = ""; openLive(true); });
+        click(R.id.btn_impostor, () -> show(Screen.IMP_RULES, Motion.FORWARD));
+    }
+
+    private void bindTraining() {
+        for (int i = 0; i < TRAINING_BUTTONS.length; i++) {
+            MissionType type = MissionType.values()[i];
+            click(TRAINING_BUTTONS[i], () -> {
+                training = type;
+                show(Screen.TRAINING_MISSION, Motion.FORWARD);
+            });
+        }
     }
 
     private void bindMode(@IdRes int id, GameMode mode) {

@@ -16,6 +16,7 @@
         app:layout_y="0dp" />
 
     <TextView
+        android:id="@+id/hasil_kode"
         android:layout_width="366dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_extrabold"
@@ -47,6 +48,7 @@
         app:layout_y="243.01dp" />
 
     <TextView
+        android:id="@+id/alasan_hasil"
         android:layout_width="366dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_semibold"
@@ -55,7 +57,6 @@
         android:text="@string/semua_runner_kena_tag"
         android:textColor="#243D60"
         android:textSize="16dp"
-        app:bindText="endReason"
         app:layout_x="12dp"
         app:layout_y="281.59dp" />
 
@@ -104,6 +105,7 @@
         app:layout_y="315.45dp" />
 
     <TextView
+        android:id="@+id/durasi_ronde"
         android:layout_width="90dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/inter_bold"
@@ -113,7 +115,6 @@
         android:text="@string/t_09_24"
         android:textColor="#142344"
         android:textSize="20dp"
-        app:bindText="duration"
         app:layout_x="162dp"
         app:layout_y="337.4dp" />
 
@@ -137,6 +138,7 @@
         app:layout_y="315.45dp" />
 
     <TextView
+        android:id="@+id/sisa_waktu_hasil"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/inter_bold"
@@ -146,7 +148,6 @@
         android:text="@string/t_00_36"
         android:textColor="#142344"
         android:textSize="20dp"
-        app:bindText="timeLeft"
         app:layout_x="253dp"
         app:layout_y="337.4dp" />
 
@@ -183,6 +184,7 @@
         app:layout_y="385.13dp" />
 
     <TextView
+        android:id="@+id/nama_0"
         android:layout_width="157dp"
         android:layout_height="wrap_content"
         android:ellipsize="end"
@@ -191,11 +193,11 @@
         android:text="@string/kamu"
         android:textColor="#142344"
         android:textSize="17dp"
-        app:bindText="hunterName"
         app:layout_x="72dp"
         app:layout_y="417.91dp" />
 
     <TextView
+        android:id="@+id/status_0"
         android:layout_width="141dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_bold"
@@ -208,8 +210,10 @@
         app:layout_y="419.77dp" />
 
     <TextView
+        android:id="@+id/nama_1"
         android:layout_width="157dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:maxLines="1"
         android:text="@string/naya"
@@ -219,6 +223,7 @@
         app:layout_y="459.91dp" />
 
     <TextView
+        android:id="@+id/status_1"
         android:layout_width="141dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_bold"
@@ -227,11 +232,11 @@
         android:text="@string/keluar"
         android:textColor="#405575"
         android:textSize="15dp"
-        app:bindText="firstFate"
         app:layout_x="227dp"
         app:layout_y="461.77dp" />
 
     <TextView
+        android:id="@+id/nama_2"
         android:layout_width="157dp"
         android:layout_height="wrap_content"
         android:ellipsize="end"
@@ -240,11 +245,11 @@
         android:text="@string/raka"
         android:textColor="#142344"
         android:textSize="17dp"
-        app:bindText="runnerName"
         app:layout_x="72dp"
         app:layout_y="501.91dp" />
 
     <TextView
+        android:id="@+id/status_2"
         android:layout_width="141dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_bold"
@@ -253,7 +258,6 @@
         android:text="@string/keluar"
         android:textColor="#405575"
         android:textSize="15dp"
-        app:bindText="secondFate"
         app:layout_x="227dp"
         app:layout_y="503.77dp" />
 
@@ -312,68 +316,46 @@
         app:layout_y="762.72dp" />
 
     <ImageView
+        android:id="@+id/avatar_0"
         android:layout_width="39dp"
         android:layout_height="39dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_pelaut"
-        app:bindVisible="iAmHunter"
-        app:person="0"
         app:layout_x="21dp"
         app:layout_y="410dp" />
 
     <ImageView
-        android:layout_width="39dp"
-        android:layout_height="39dp"
-        android:contentDescription="@null"
-        android:src="@drawable/avatar_kilat"
-        android:visibility="gone"
-        app:bindVisible="rakaIsHunter"
-        app:person="2"
-        app:layout_x="21dp"
-        app:layout_y="410dp" />
-
-    <ImageView
+        android:id="@+id/avatar_1"
         android:layout_width="39dp"
         android:layout_height="39dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_melati"
-        app:person="1"
         app:layout_x="21dp"
         app:layout_y="452dp" />
 
     <ImageView
+        android:id="@+id/avatar_2"
         android:layout_width="39dp"
         android:layout_height="39dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_kilat"
-        app:bindVisible="iAmHunter"
-        app:person="2"
         app:layout_x="21dp"
         app:layout_y="494dp" />
 
     <ImageView
-        android:layout_width="39dp"
-        android:layout_height="39dp"
-        android:contentDescription="@null"
-        android:src="@drawable/avatar_pelaut"
-        android:visibility="gone"
-        app:bindVisible="rakaIsHunter"
-        app:person="0"
-        app:layout_x="21dp"
-        app:layout_y="494dp" />
-
-    <ImageView
+        android:id="@+id/avatar_3"
         android:layout_width="39dp"
         android:layout_height="39dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_pita"
-        app:person="3"
         app:layout_x="21dp"
         app:layout_y="536dp" />
 
     <TextView
+        android:id="@+id/nama_3"
         android:layout_width="157dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:maxLines="1"
         android:text="@string/mira"
@@ -383,6 +365,7 @@
         app:layout_y="543.91dp" />
 
     <TextView
+        android:id="@+id/status_3"
         android:layout_width="141dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_bold"
@@ -391,22 +374,23 @@
         android:text="@string/keluar"
         android:textColor="#405575"
         android:textSize="15dp"
-        app:bindText="secondFate"
         app:layout_x="227dp"
         app:layout_y="545.77dp" />
 
     <ImageView
+        android:id="@+id/avatar_4"
         android:layout_width="39dp"
         android:layout_height="39dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_topi"
-        app:person="4"
         app:layout_x="21dp"
         app:layout_y="578dp" />
 
     <TextView
+        android:id="@+id/nama_4"
         android:layout_width="157dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:maxLines="1"
         android:text="@string/dito"
@@ -416,6 +400,7 @@
         app:layout_y="585.91dp" />
 
     <TextView
+        android:id="@+id/status_4"
         android:layout_width="141dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_bold"
@@ -424,22 +409,23 @@
         android:text="@string/keluar"
         android:textColor="#405575"
         android:textSize="15dp"
-        app:bindText="secondFate"
         app:layout_x="227dp"
         app:layout_y="587.77dp" />
 
     <ImageView
+        android:id="@+id/avatar_5"
         android:layout_width="39dp"
         android:layout_height="39dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_raja"
-        app:person="5"
         app:layout_x="21dp"
         app:layout_y="620dp" />
 
     <TextView
+        android:id="@+id/nama_5"
         android:layout_width="157dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:maxLines="1"
         android:text="@string/sari"
@@ -449,6 +435,7 @@
         app:layout_y="627.91dp" />
 
     <TextView
+        android:id="@+id/status_5"
         android:layout_width="141dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_bold"
@@ -457,7 +444,6 @@
         android:text="@string/keluar"
         android:textColor="#405575"
         android:textSize="15dp"
-        app:bindText="secondFate"
         app:layout_x="227dp"
         app:layout_y="629.77dp" />
 

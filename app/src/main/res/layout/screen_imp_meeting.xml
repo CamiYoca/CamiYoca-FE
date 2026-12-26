@@ -382,12 +382,12 @@
         app:layout_y="752.22dp" />
 
     <ImageView
+        android:id="@+id/avatar_korban"
         android:layout_width="228dp"
         android:layout_height="228dp"
         android:contentDescription="@null"
         android:src="@drawable/avatar_melati"
         app:group="art"
-        app:person="1"
         app:layout_x="81dp"
         app:layout_y="261dp" />
 

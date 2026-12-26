@@ -37,14 +37,20 @@
         app:layout_x="296dp"
         app:layout_y="47dp" />
 
-    <ImageView
-        android:layout_width="163dp"
-        android:layout_height="19dp"
+    <TextView
+        android:id="@+id/judul_lokasi"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
         android:accessibilityHeading="true"
-        android:contentDescription="@string/taman_mentari"
-        android:src="@drawable/judul_taman_mentari"
-        app:layout_x="113.41dp"
-        app:layout_y="170.23dp" />
+        android:ellipsize="end"
+        android:fontFamily="@font/nunito_sans_black"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:text="@string/taman_mentari"
+        android:textColor="#142344"
+        android:textSize="22dp"
+        app:layout_x="20dp"
+        app:layout_y="164dp" />
 
     <TextView
         android:layout_width="366dp"
@@ -67,6 +73,7 @@
         app:layout_y="265dp" />
 
     <ImageView
+        android:id="@+id/qr_room"
         android:layout_width="206.21dp"
         android:layout_height="206.21dp"
         android:contentDescription="@null"
@@ -75,6 +82,7 @@
         app:layout_y="291.9dp" />
 
     <TextView
+        android:id="@+id/kode_room"
         android:layout_width="366dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_black"
@@ -98,6 +106,28 @@
         android:textSize="16dp"
         app:layout_x="12dp"
         app:layout_y="673.59dp" />
+
+    <TextView
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito_sans_extrabold"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:text="@string/bagikan_kode"
+        android:textColor="#165BD6"
+        android:textSize="16dp"
+        app:layout_x="20dp"
+        app:layout_y="742dp" />
+
+    <View
+        style="@style/Hotspot"
+        android:id="@+id/btn_bagikan"
+        android:layout_width="240dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/bagikan_kode"
+        app:layout_x="75dp"
+        app:layout_y="730dp" />
 
     <View
         style="@style/Hotspot"

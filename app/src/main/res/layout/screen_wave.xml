@@ -202,6 +202,7 @@
         app:layout_y="110.82dp" />
 
     <TextView
+        android:id="@+id/jumlah_runner"
         android:layout_width="102dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_black"
@@ -434,14 +435,19 @@
         app:layout_x="107dp"
         app:layout_y="299dp" />
 
-    <ImageView
-        android:layout_width="208dp"
-        android:layout_height="22dp"
+    <TextView
+        android:id="@+id/judul_dinamis"
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
         android:accessibilityHeading="true"
-        android:contentDescription="@string/t_5_runner_terlihat"
-        android:src="@drawable/judul_5_runner_terlihat"
-        app:layout_x="19dp"
-        app:layout_y="699.19dp" />
+        android:ellipsize="end"
+        android:fontFamily="@font/nunito_sans_black"
+        android:maxLines="1"
+        android:text="@string/t_5_runner_terlihat"
+        android:textColor="#142344"
+        android:textSize="23dp"
+        app:layout_x="20dp"
+        app:layout_y="695dp" />
 
     <ImageView
         android:id="@+id/posisi_runner_1"

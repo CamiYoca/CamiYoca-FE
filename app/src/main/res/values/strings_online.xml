@@ -5,4 +5,7 @@
     <string name="profile_save_failed">Nama belum tersimpan di server. Coba lagi.</string>
     <string name="reset_failed">Tautan belum terkirim. Periksa koneksi lalu coba lagi.</string>
     <string name="reset_sent">Jika email terdaftar, cek kotak masuk untuk mengganti kata sandi.</string>
+    <string name="bagikan_kode">Bagikan kode</string>
+    <string name="area_gps">Area GPS</string>
+    <string name="menunggu_gps">Menunggu sinyal GPS…</string>
 </resources>

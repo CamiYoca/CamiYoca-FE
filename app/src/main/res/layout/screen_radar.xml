@@ -131,25 +131,29 @@
         app:layout_y="428.63dp" />
 
     <View
-        android:layout_width="158dp"
-        android:layout_height="24dp"
+        android:id="@+id/bg_lokasi"
+        android:layout_width="196dp"
+        android:layout_height="26dp"
         android:background="@drawable/bg_taman_mentari"
-        app:layout_x="116dp"
-        app:layout_y="140dp" />
+        app:layout_x="97dp"
+        app:layout_y="139dp" />
 
     <TextView
-        android:layout_width="158dp"
+        android:id="@+id/nama_lokasi"
+        android:layout_width="184dp"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:gravity="center_horizontal"
         android:maxLines="1"
         android:text="@string/taman_mentari"
         android:textColor="#142344"
         android:textSize="13dp"
-        app:layout_x="116dp"
+        app:layout_x="103dp"
         app:layout_y="142.63dp" />
 
     <View
+        android:id="@+id/panel_bawah"
         android:layout_width="390dp"
         android:layout_height="178dp"
         android:background="@drawable/bg_panel_pertandingan"

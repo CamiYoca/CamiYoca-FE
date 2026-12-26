@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 
 import com.camiyoca.app.CamiYocaApp;
+import com.camiyoca.app.R;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -75,6 +76,10 @@ public abstract class ScreenActivity extends AppCompatActivity {
         return screen.durationMs;
     }
 
+    protected View createBackdrop(Bundle state) {
+        return null;
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -82,7 +87,20 @@ public abstract class ScreenActivity extends AppCompatActivity {
         EdgeToEdge.enable(this, bars, bars);
         getWindow().setNavigationBarContrastEnforced(false);
         host = new ScreenHost(this);
-        setContentView(host);
+        View backdrop = createBackdrop(state);
+        if (backdrop != null) {
+            android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+            root.setBackgroundColor(getColor(R.color.surface));
+            root.addView(backdrop, new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            root.addView(host, new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            setContentView(root);
+        } else {
+            setContentView(host);
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -90,6 +108,10 @@ public abstract class ScreenActivity extends AppCompatActivity {
                 else if (screen == null || !onBack(screen)) finish();
             }
         });
+    }
+
+    protected final ScreenHost screenHost() {
+        return host;
     }
 
     @Override
