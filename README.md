@@ -4,7 +4,7 @@ Permainan kejar-kejaran berbasis GPS untuk 2–6 pemain. Setiap pemain masuk den
 
 ## Menjalankan
 
-1. Pasang konfigurasi Android proyek Firebase camiyoca di `app/google-services.json` sebelum membuka proyek di Android Studio. Berkas ini diabaikan Git. Tunggu Gradle sync selesai.
+1. Pasang konfigurasi Android proyek Firebase camiyoca di `app/google-services.json` dan isi `MAPS_API_KEY=...` di `local.properties` (untuk Google Maps SDK for Android) sebelum membuka proyek di Android Studio. Kedua berkas ini diabaikan Git. Tunggu Gradle sync selesai.
 2. Pilih emulator atau HP dengan Android 11 (API 30) ke atas, lalu tekan **Run**.
 
 Lewat terminal:
@@ -27,7 +27,7 @@ Lewat terminal:
 
 ### Penandatanganan dan Firebase
 
-Repository Secrets di **Settings → Secrets and variables → Actions** menyimpan `ANDROID_KEYSTORE_BASE64` (PKCS12 alias `camiyoca`) dan `ANDROID_KEYSTORE_PASSWORD` (sandi yang sama untuk penyimpanan dan kunci). Pertahankan kunci ini agar pemasangan versi baru bisa memperbarui versi sebelumnya. APK debug lokal memakai kunci berbeda sehingga instalasi di perangkat yang sama bisa perlu mencopot aplikasi lama dan menghapus data lokalnya.
+Repository Secrets di **Settings → Secrets and variables → Actions** menyimpan `ANDROID_KEYSTORE_BASE64` (PKCS12 alias `camiyoca`), `ANDROID_KEYSTORE_PASSWORD` (sandi yang sama untuk penyimpanan dan kunci), `GOOGLE_SERVICES_JSON_BASE64`, dan `MAPS_API_KEY` (kunci Google Maps SDK for Android terbatas ke paket `com.camiyoca.app` dan SHA-1 aplikasi). Pertahankan kunci penandatanganan ini agar pemasangan versi baru bisa memperbarui versi sebelumnya. APK debug lokal memakai kunci berbeda sehingga instalasi di perangkat yang sama bisa perlu mencopot aplikasi lama dan menghapus data lokalnya.
 
 Untuk [Firebase Authentication](https://firebase.google.com/docs/auth/android/google-signin), daftarkan paket Android beserta sidik jari sertifikat di bawah. Aktifkan penyedia **Google** dan **Email/Password**, lalu unduh konfigurasi Android terbaru yang memuat klien OAuth web. Gunakan `app/google-services.json` secara lokal dan isi `GOOGLE_SERVICES_JSON_BASE64` di GitHub dengan Base64 dari berkas yang sama. Jangan masukkan kredensial akun layanan backend ke aplikasi.
 

@@ -1,4 +1,5 @@
 import groovy.json.JsonSlurper
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -6,6 +7,23 @@ plugins {
 }
 
 val appPackage = "com.camiyoca.app"
+
+fun resolveMapsApiKey(): String {
+    providers.gradleProperty("mapsApiKey").orNull?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+    providers.environmentVariable("MAPS_API_KEY").orNull?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+    val localPropsFile = rootProject.file("local.properties")
+    if (localPropsFile.exists()) {
+        val props = Properties()
+        localPropsFile.inputStream().use { props.load(it) }
+        props.getProperty("MAPS_API_KEY")?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+    }
+    error("Pasang MAPS_API_KEY di local.properties atau environment MAPS_API_KEY untuk Google Maps SDK.")
+}
+
+val mapsApiKey = resolveMapsApiKey()
+check(mapsApiKey.startsWith("AIza")) {
+    "MAPS_API_KEY tidak valid. Gunakan kunci Google Maps SDK for Android."
+}
 
 fun validateFirebase(json: String) {
     // Jangan sertakan isi berkas atau pesan parser yang dapat memuat API key.
@@ -45,16 +63,14 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("releaseCode").orNull?.toInt() ?: 1
         versionName = providers.gradleProperty("releaseName").orNull ?: "1.0"
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            isMinifyEnabled = false
         }
     }
 
@@ -71,6 +87,7 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.socket:socket.io-client:2.1.2") {

@@ -82,7 +82,10 @@ jobs:
           packages: 'platforms;android-37.0 build-tools;37.0.0'
 
       - name: Jalankan unit test dan build release
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
+          : "${MAPS_API_KEY:?Secret MAPS_API_KEY belum diisi}"
           bash gradlew --no-daemon testDebugUnitTest assembleRelease \
             -PreleaseName="$VERSION_NAME" -PreleaseCode="$VERSION_CODE"
 

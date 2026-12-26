@@ -8,6 +8,7 @@ import android.location.Location;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -28,7 +29,8 @@ import java.util.function.Consumer;
 public final class LiveGameView extends LinearLayout {
     private final Consumer<JSONObject> send;
     private final Runnable rematch, leave;
-    private final LiveArena arena;
+    private final LiveMapView map;
+    private final FrameLayout mapSlot;
     private final Map<String, JSONObject> members = new HashMap<>();
     private final TextView heading, timer, status, info;
     private final LinearLayout controls;
@@ -37,20 +39,23 @@ public final class LiveGameView extends LinearLayout {
     private int buttonCount;
     private long now;
 
-    public LiveGameView(Context context, Consumer<JSONObject> sendAction, Runnable rematch, Runnable leave) {
+    public LiveGameView(Context context, LiveMapView map, Consumer<JSONObject> sendAction,
+                        Runnable rematch, Runnable leave) {
         super(context);
+        this.map = map;
         this.send = sendAction;
         this.rematch = rematch;
         this.leave = leave;
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER_HORIZONTAL);
+        setPadding(dp(16), dp(8), dp(16), dp(24));
         heading = label(22, R.color.ink);
         heading.setAccessibilityHeading(true);
         timer = label(32, R.color.primary);
         timer.setFontFeatureSettings("tnum");
         status = label(16, R.color.ink);
-        arena = new LiveArena(context);
-        addView(arena, LayoutParams.MATCH_PARENT, dp(208));
+        mapSlot = new FrameLayout(context);
+        addView(mapSlot, LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         info = label(15, R.color.ink_soft);
         controls = new LinearLayout(context);
         controls.setOrientation(VERTICAL);
@@ -90,7 +95,11 @@ public final class LiveGameView extends LinearLayout {
                     || !self.isNull("outsideSince")) closePuzzle();
             else puzzle.updateTime(remaining);
         }
-        arena.setVisibility(inArena ? VISIBLE : GONE);
+        mapSlot.setVisibility(inArena ? VISIBLE : GONE);
+        if (inArena) {
+            map.setOnPickCenter(null);
+            map.attachTo(mapSlot, 260);
+        }
         exit.setText(result == null ? "Keluar dari ronde" : "Kembali ke beranda");
         status.setTextColor(getContext().getColor(R.color.ink));
         timer.setVisibility(result == null ? VISIBLE : GONE);
@@ -111,7 +120,7 @@ public final class LiveGameView extends LinearLayout {
         } else if (meeting != null) {
             vote(meeting, players, userId, state);
         } else {
-            arena.update(game, location);
+            map.renderMatch(game, members);
             play(game, room.optJSONObject("settings"), userId, state, role, location, remaining);
         }
         if (controls.getChildCount() > buttonCount) {

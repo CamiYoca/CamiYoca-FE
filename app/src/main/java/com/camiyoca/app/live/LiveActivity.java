@@ -44,6 +44,7 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
     private final Runnable retrySync = this::syncState;
     private final RoomSync sync = new RoomSync();
     private RoomSocket socket;
+    private LiveMapView mapView;
     private LocationManager gps;
     private Location fix;
     private String userId, code, phase;
@@ -61,6 +62,7 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
 
     private final ActivityResultLauncher<String[]> permission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), granted -> {
+                if (mapView != null) mapView.setLocationPermissionGranted(precise());
                 if (precise()) listen();
                 else status.setText("Izinkan lokasi presisi di pengaturan aplikasi untuk bermain.");
             });
@@ -72,6 +74,9 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         userId = account.id;
         gps = getSystemService(LocationManager.class);
         socket = new RoomSocket(this);
+        mapView = new LiveMapView(this);
+        mapView.dispatchCreate(saved);
+        mapView.setLocationPermissionGranted(precise());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -92,7 +97,8 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
         lobby = new LobbyView(this, ((CamiYocaApp) getApplication()).room(),
-                getIntent().getBooleanExtra("impostor", false), this::create, this::submit, this::back);
+                getIntent().getBooleanExtra("impostor", false), mapView,
+                this::create, this::submit, this::back);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { back(); }
         });
@@ -110,13 +116,34 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
     @SuppressLint("MissingPermission")
     private void listen() {
         if (!started || !precise() || gps == null) return;
+        boolean any = false;
         if (gps.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             gps.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MS, 0, this);
-        } else status.setText("Aktifkan GPS lalu kembali ke aplikasi.");
+            any = true;
+        }
+        if (gps.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            gps.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, GPS_INTERVAL_MS, 0, this);
+            any = true;
+        }
+        Location cached = gps.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+        if (cached == null && gps.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            cached = gps.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+        }
+        if (cached != null && fix == null && lobby != null) {
+            lobby.updateLocation(cached);
+        }
+        if (!any) status.setText("Aktifkan GPS lalu kembali ke aplikasi.");
     }
 
     @Override public void onLocationChanged(Location location) {
+        if (fix != null
+                && LocationManager.GPS_PROVIDER.equals(fix.getProvider())
+                && !LocationManager.GPS_PROVIDER.equals(location.getProvider())
+                && SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos() < 3_000_000_000L) {
+            return;
+        }
         fix = location;
+        if (lobby != null) lobby.updateLocation(location);
         if (state == null && !checking && !busy && socket.isConnected()) {
             status.setText(gpsLabel());
         }
@@ -136,12 +163,26 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
     @Override protected void onStart() {
         super.onStart();
         if (userId == null) return;
+        if (mapView != null) {
+            mapView.setLocationPermissionGranted(precise());
+            mapView.dispatchStart();
+        }
         started = true;
         sync.invalidate();
         sync.resetCadence();
         listen();
         status.setText("Menghubungkan ke server…");
         socket.start();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (mapView != null) mapView.dispatchResume();
+    }
+
+    @Override protected void onPause() {
+        if (mapView != null) mapView.dispatchPause();
+        super.onPause();
     }
 
     @Override protected void onStop() {
@@ -154,8 +195,24 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         handler.removeCallbacks(retrySync);
         if (socket != null) socket.stop();
         if (gps != null) gps.removeUpdates(this);
+        if (mapView != null) mapView.dispatchStop();
         fix = null;
         super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        if (mapView != null) mapView.dispatchDestroy();
+        super.onDestroy();
+    }
+
+    @Override public void onLowMemory() {
+        super.onLowMemory();
+        if (mapView != null) mapView.dispatchLowMemory();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (mapView != null) mapView.dispatchSaveInstanceState(outState);
     }
 
     private boolean ended() {
@@ -275,7 +332,9 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
             return;
         }
         try {
-            settings.put("lat", fix.getLatitude()).put("lng", fix.getLongitude());
+            if (!settings.has("lat") || !settings.has("lng")) {
+                settings.put("lat", fix.getLatitude()).put("lng", fix.getLongitude());
+            }
         } catch (org.json.JSONException invalid) {
             toast("Lokasi GPS belum valid.");
             return;
@@ -444,14 +503,22 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
             phase = null;
             game = null;
             if (lobby.getParent() == null) {
+                if (mapView != null) {
+                    mapView.detach();
+                    mapView.resetCamera();
+                }
                 scroll.removeAllViews();
                 scroll.addView(lobby);
             }
             lobby.render(state, userId);
         } else {
             if (game == null) {
+                if (mapView != null) {
+                    mapView.detach();
+                    mapView.resetCamera();
+                }
                 scroll.removeAllViews();
-                game = new LiveGameView(this, action -> submit("action", action),
+                game = new LiveGameView(this, mapView, action -> submit("action", action),
                         () -> submit("rematch", null), this::back);
                 scroll.addView(game);
                 scroll.scrollTo(0, 0);

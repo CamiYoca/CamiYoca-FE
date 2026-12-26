@@ -6,8 +6,10 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.location.Location;
 import android.view.Gravity;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -23,6 +25,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -30,17 +33,22 @@ import java.util.function.Consumer;
 final class LobbyView extends LinearLayout {
     private final Room room;
     private final boolean impostor;
+    private final LiveMapView map;
     private final Consumer<JSONObject> create;
     private final BiConsumer<String, JSONObject> submit;
     private final Runnable leave;
     private String previous;
     private int radius = 100;
+    private boolean settingUp;
+    private Double pickedLat, pickedLng;
+    private Location lastFix;
 
-    LobbyView(Context context, Room room, boolean impostor, Consumer<JSONObject> create,
-              BiConsumer<String, JSONObject> submit, Runnable leave) {
+    LobbyView(Context context, Room room, boolean impostor, LiveMapView map,
+              Consumer<JSONObject> create, BiConsumer<String, JSONObject> submit, Runnable leave) {
         super(context);
         this.room = room;
         this.impostor = impostor;
+        this.map = map;
         this.create = create;
         this.submit = submit;
         this.leave = leave;
@@ -62,11 +70,37 @@ final class LobbyView extends LinearLayout {
         }
     }
 
+    void updateLocation(Location fix) {
+        lastFix = fix;
+        if (!settingUp || fix == null) return;
+        if (pickedLat == null || pickedLng == null) {
+            map.renderZone(fix.getLatitude(), fix.getLongitude(), radius, true, false);
+        }
+    }
+
     void setup() {
+        settingUp = true;
+        previous = null;
+        map.detach();
         removeAllViews();
         label("Atur zona", 28, R.color.ink);
         label(impostor ? "Impostor   ·   6 pemain" : getContext().getString(room.mode.label), 18, R.color.primary);
-        label("Berdirilah di tengah area bermain. Lokasi GPS kamu saat membuka lobi akan menjadi pusat zona.", 17, R.color.ink);
+
+        FrameLayout mapSlot = new FrameLayout(getContext());
+        addView(mapSlot, new LayoutParams(-1, -2));
+        map.setOnPickCenter((lat, lng) -> {
+            pickedLat = lat;
+            pickedLng = lng;
+            map.renderZone(lat, lng, radius, true, false);
+        });
+        map.attachTo(mapSlot, 250);
+        if (pickedLat != null && pickedLng != null) {
+            map.renderZone(pickedLat, pickedLng, radius, true, true);
+        } else if (lastFix != null) {
+            map.renderZone(lastFix.getLatitude(), lastFix.getLongitude(), radius, true, true);
+        }
+
+        label("Ketuk peta untuk menggeser pusat zona, atau gunakan posisi GPS kamu saat ini.", 15, R.color.ink_soft);
         label("Pilih radius", 16, R.color.ink_soft);
         LinearLayout sizes = new LinearLayout(getContext());
         addView(sizes);
@@ -79,18 +113,38 @@ final class LobbyView extends LinearLayout {
             params.setMargins(0, dp(4), dp(6), dp(12));
             sizes.addView(option, params);
         }
-        label("Pilih area terbuka yang aman dan jauh dari lalu lintas. Akurasi GPS dapat memengaruhi jarak tag.", 16, R.color.ink_soft);
-        label("Selama ronde, lokasi dikirim ke server saat layar permainan terbuka. Tetap buka aplikasi agar tidak terputus.", 16, R.color.ink_soft);
-        action("Buka lobi", true, () -> create.accept(new JSONObject(Map.of(
-                "mode", mode(), "radius", radius, "swap", !impostor && room.swapRoles,
-                "tagDistance", impostor || room.tagRange == TagRange.FAR ? 2 : room.tagRange == TagRange.MID ? 1 : 0.3))));
+        if (pickedLat != null && pickedLng != null && lastFix != null) {
+            action("Pusatkan ke GPS saya", false, () -> {
+                pickedLat = null;
+                pickedLng = null;
+                map.renderZone(lastFix.getLatitude(), lastFix.getLongitude(), radius, true, true);
+                setup();
+            });
+        }
+        label("Pilih area terbuka yang aman dan jauh dari lalu lintas. Akurasi GPS dapat memengaruhi jarak tag.", 15, R.color.ink_soft);
+        action("Buka lobi", true, () -> {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("mode", mode());
+            payload.put("radius", radius);
+            payload.put("swap", !impostor && room.swapRoles);
+            payload.put("tagDistance", impostor || room.tagRange == TagRange.FAR ? 2
+                    : room.tagRange == TagRange.MID ? 1 : 0.3);
+            if (pickedLat != null && pickedLng != null) {
+                payload.put("lat", pickedLat);
+                payload.put("lng", pickedLng);
+            }
+            create.accept(new JSONObject(payload));
+        });
         action("Kembali", false, leave);
     }
 
     void render(JSONObject snapshot, String user) {
+        settingUp = false;
         String signature = snapshot.toString();
         if (signature.equals(previous)) return;
         previous = signature;
+        map.setOnPickCenter(null);
+        map.detach();
         removeAllViews();
         String code = snapshot.optString("code");
         String hostId = snapshot.optString("hostId");
@@ -104,6 +158,13 @@ final class LobbyView extends LinearLayout {
         label(code, 34, R.color.primary).setLetterSpacing(0.16f);
         label(modeName(mode) + "   ·   " + settings.optInt("radius") + " m   ·   Tag "
                 + settings.optString("tagDistance") + " m", 17, R.color.ink);
+
+        FrameLayout mapSlot = new FrameLayout(getContext());
+        addView(mapSlot, new LayoutParams(-1, -2));
+        map.attachTo(mapSlot, 190);
+        map.renderZone(settings.optDouble("lat"), settings.optDouble("lng"),
+                settings.optDouble("radius", 100), true, true);
+
         action("Undang lewat QR atau kode", false, () -> invite(code));
         label("Pemain   " + players.length() + "/6", 19, R.color.ink);
         for (int i = 0; i < players.length(); i++) {
