@@ -51,11 +51,13 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: gradle
 
       - name: Siapkan Android SDK
-        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platforms;android-37.0 build-tools;37.0.0'
 
       - name: Pasang konfigurasi Firebase jika tersedia
         env:
