@@ -12,6 +12,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -21,9 +22,11 @@ import androidx.annotation.StringRes;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.view.ViewCompat;
 
+import com.camiyoca.app.BuildConfig;
 import com.camiyoca.app.R;
 import com.camiyoca.app.account.AccountActivity;
 import com.camiyoca.app.account.NameForm;
+import com.camiyoca.app.account.OnlineAccount;
 import com.camiyoca.app.game.GameMode;
 import com.camiyoca.app.game.Room;
 import com.camiyoca.app.game.RoomCode;
@@ -49,6 +52,7 @@ public final class RoomActivity extends ScreenActivity {
 
     private RoomData data;
     private Room room;
+    private boolean renaming;
     /** Tujuan setelah pemain menyetujui aturan aman. */
     private Screen afterSafety = Screen.MODES;
 
@@ -206,6 +210,23 @@ public final class RoomActivity extends ScreenActivity {
     // Profil
 
     private void rename(String name) {
+        if (renaming) return;
+        if (BuildConfig.FIREBASE_ENABLED) {
+            renaming = true;
+            DesignLayout form = view();
+            OnlineAccount.sync(app(), name).addOnCompleteListener(result -> {
+                renaming = false;
+                if (isDestroyed() || isFinishing()) return;
+                if (!result.isSuccessful()) {
+                    Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                data.refreshAccount();
+                if (view() == form) show(Screen.PROFILE, Motion.BACK);
+                else view().bind(data);
+            });
+            return;
+        }
         app().accounts().rename(data.account().email, name);
         data.refreshAccount();
         show(Screen.PROFILE, Motion.BACK);
@@ -213,6 +234,7 @@ public final class RoomActivity extends ScreenActivity {
 
     private void logOut() {
         app().session().end();
+        if (BuildConfig.FIREBASE_ENABLED) OnlineAccount.clearCredentials(this);
         room.leaveSeats();
         openFrom(AccountActivity.class);
     }

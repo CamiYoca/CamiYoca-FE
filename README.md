@@ -19,7 +19,7 @@ Lewat terminal:
 
 ## Build dan rilis Android
 
-[Workflow Android APK](.github/workflows/android.yml) memakai JDK 17 untuk Gradle, menjalankan unit test, lalu membuat dan memeriksa APK bertanda tangan. Paket Android memakai ID `com.camiyoca.app`.
+[Workflow Android APK](.github/workflows/android.yml) memakai JDK 25 untuk Gradle, menjalankan unit test, lalu membuat dan memeriksa APK bertanda tangan. Paket Android memakai ID `com.camiyoca.app`.
 
 - **Uji tanpa rilis** lewat **Actions → Android APK → Run workflow** di `main`. Unduh APK dan `SHA256SUMS.txt` dari Artifacts. Build ini memakai `versionCode` 1 dan nama `ci-<nomor run>`.
 - **Rilis** dengan mengirim tag baru dari commit yang sudah diuji. Contoh perintah pertama `git tag v1.0.0` lalu `git push origin v1.0.0`. Workflow mengunggah APK beserta checksum ke Artifacts selama 30 hari dan ke GitHub Releases. Push biasa ke branch tidak membuat rilis.
@@ -29,7 +29,11 @@ Lewat terminal:
 
 Repository Secrets di **Settings → Secrets and variables → Actions** menyimpan `ANDROID_KEYSTORE_BASE64` (PKCS12 alias `camiyoca`) dan `ANDROID_KEYSTORE_PASSWORD` (sandi yang sama untuk penyimpanan dan kunci). Pertahankan kunci ini agar pemasangan versi baru bisa memperbarui versi sebelumnya. APK debug lokal memakai kunci berbeda sehingga instalasi di perangkat yang sama bisa perlu mencopot aplikasi lama dan menghapus data lokalnya.
 
-Untuk Firebase, daftarkan paket Android beserta sidik jari sertifikat di bawah. Setelah penyedia Google diaktifkan, unduh konfigurasi Android terbaru. Gunakan `app/google-services.json` secara lokal dan isi `GOOGLE_SERVICES_JSON_BASE64` di GitHub dengan Base64 dari berkas yang sama. Gradle menjalankan plugin Google Services hanya jika berkas ada. Konfigurasi ini sendiri belum menghubungkan simulasi akun ke Firebase. Jangan masukkan kredensial akun layanan backend ke aplikasi.
+Untuk [Firebase Authentication](https://firebase.google.com/docs/auth/android/google-signin), daftarkan paket Android beserta sidik jari sertifikat di bawah. Aktifkan penyedia **Google** dan **Email/Password**, lalu unduh konfigurasi Android terbaru yang memuat klien OAuth web. Gunakan `app/google-services.json` secara lokal dan isi `GOOGLE_SERVICES_JSON_BASE64` di GitHub dengan Base64 dari berkas yang sama. Jangan masukkan kredensial akun layanan backend ke aplikasi.
+
+Saat berkas tersedia, Gradle mengaktifkan Firebase. Pemilih akun memakai Android Credential Manager. Firebase menangani pendaftaran, login, dan tautan pemulihan sandi. Setelah masuk atau saat aplikasi dimulai ulang, aplikasi mengirim token ID Firebase melalui HTTPS ke `POST https://camiyoca-be.yanzz.dev/api/v1/auth/firebase`. Server harus memakai ID proyek Firebase yang sama. Profil harus berhasil dimuat sebelum pemain bisa masuk. Perubahan nama disimpan melalui `PATCH /api/v1/me`. Statistik pada profil berasal dari server dan ronde simulasi tidak menambah poin.
+
+Tanpa berkas tersebut, APK menjalankan akun demo lokal. Data demo dan cache profil Firebase disimpan terpisah. Fitur room dan ronde di Android masih simulasi pada kedua jenis build.
 
 | Sertifikat | SHA-1 | SHA-256 |
 | --- | --- | --- |
@@ -38,7 +42,7 @@ Untuk Firebase, daftarkan paket Android beserta sidik jari sertifikat di bawah. 
 
 Pengembang lain bisa melihat sidik jari debug masing-masing dengan `.\gradlew.bat :app:signingReport`.
 
-## Mencoba
+## Mencoba mode demo
 
 - Saat pertama dibuka, aplikasi membuat dua akun contoh. Data masuknya ada di `res/values/strings_app.xml` pada bagian "Akun contoh". Kamu juga bisa membuat akun baru.
 - Kode room `KITA` bisa dimasuki. Kode `IKAN` menampilkan pesan room penuh. Kode lain tidak ditemukan.
@@ -70,10 +74,10 @@ Atribut di layout:
 
 | Sudah berfungsi | Masih simulasi |
 | --- | --- |
-| Akun lokal di SQLite dengan sandi yang di-hash | Login Google hanya menampilkan dua akun contoh |
-| Ubah nama, sesi masuk, dan statistik per akun | Tautan pemulihan sandi tidak dikirim lewat email |
+| Akun lokal di SQLite atau Firebase Authentication sesuai konfigurasi | Di mode demo, login Google menampilkan dua akun contoh |
+| Ubah nama, sesi masuk, dan statistik per akun | Di mode demo, pemulihan sandi hanya mengubah data perangkat |
 | Titik GPS dan Bluetooth di beranda mengikuti keadaan perangkat | Lokasi pemain, jarak tag, dan pergerakan di peta |
-| Waktu ronde, waktu kabur 60 detik, Radar 5 detik dengan jeda 30 detik | Lima pemain lain mengikuti skenario, belum ada server |
+| Waktu ronde, waktu kabur 60 detik, Radar 5 detik dengan jeda 30 detik | Lima pemain lain mengikuti skenario lokal |
 | Zona: titik tengah, radius, dan penyusutan | Peta berupa ilustrasi Taman Mentari |
 | Pembagian peran dan misi acak, sepuluh misi, voting | Suara pemain lain sudah ditentukan |
 | Layar koneksi terputus saat jaringan perangkat hilang | Pindai QR langsung masuk ke room contoh |

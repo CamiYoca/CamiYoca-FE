@@ -6,18 +6,19 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.camiyoca.app.BuildConfig;
 import com.camiyoca.app.R;
 
 import java.util.Locale;
 
-/** Akun pemain di SQLite perangkat. Belum ada server. */
+/** Akun demo dan cache profil Firebase disimpan di dua basis data terpisah. */
 public final class AccountStore extends SQLiteOpenHelper {
     private static final String TABLE = "accounts";
 
     private final Context context;
 
     public AccountStore(Context context) {
-        super(context, "camiyoca.db", null, 1);
+        super(context, BuildConfig.FIREBASE_ENABLED ? "profiles.db" : "camiyoca.db", null, 1);
         this.context = context.getApplicationContext();
     }
 
@@ -32,7 +33,7 @@ public final class AccountStore extends SQLiteOpenHelper {
                 + "won INTEGER NOT NULL DEFAULT 0,"
                 + "tags INTEGER NOT NULL DEFAULT 0,"
                 + "agreed INTEGER NOT NULL DEFAULT 0)");
-        seedDemo(db);
+        if (!BuildConfig.FIREBASE_ENABLED) seedDemo(db);
     }
 
     @Override
@@ -94,9 +95,21 @@ public final class AccountStore extends SQLiteOpenHelper {
     }
 
     public void addRound(String email, boolean won, int tags) {
+        if (BuildConfig.FIREBASE_ENABLED) return; // Ronde simulasi tidak memberi poin server.
         getWritableDatabase().execSQL("UPDATE " + TABLE
                         + " SET played = played + 1, won = won + ?, tags = tags + ? WHERE email = ?",
                 new Object[]{won ? 1 : 0, tags, normalize(email)});
+    }
+
+    void saveProfile(Account account) {
+        ContentValues values = row(account.email, account.name);
+        values.put("played", account.played);
+        values.put("won", account.won);
+        values.put("tags", account.tags);
+        SQLiteDatabase db = getWritableDatabase();
+        if (db.update(TABLE, values, "email = ?", new String[]{normalize(account.email)}) == 0) {
+            db.insertOrThrow(TABLE, null, values);
+        }
     }
 
     private void update(String email, ContentValues values) {

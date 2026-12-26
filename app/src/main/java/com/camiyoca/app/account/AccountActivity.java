@@ -8,9 +8,13 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.Toast;
 
 import androidx.annotation.IdRes;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
 
+import com.camiyoca.app.BuildConfig;
 import com.camiyoca.app.R;
 import com.camiyoca.app.room.RoomActivity;
 import com.camiyoca.app.ui.DesignLayout;
@@ -19,6 +23,10 @@ import com.camiyoca.app.ui.Motion;
 import com.camiyoca.app.ui.Screen;
 import com.camiyoca.app.ui.ScreenActivity;
 import com.camiyoca.app.ui.ScreenData;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -43,6 +51,9 @@ public final class AccountActivity extends ScreenActivity {
             return;
         }
         show(Screen.WELCOME, Motion.NONE);
+        if (BuildConfig.FIREBASE_ENABLED && FirebaseAuth.getInstance().getCurrentUser() != null) {
+            syncProfile(null, false);
+        }
     }
 
     @Override
@@ -52,7 +63,7 @@ public final class AccountActivity extends ScreenActivity {
 
     @Override
     protected void onShow(Screen screen, DesignLayout view, boolean resumed) {
-        busy = false;
+        if (!resumed) busy = false;
         switch (screen) {
             case WELCOME:
                 click(R.id.btn_masuk, () -> open(Screen.LOGIN, Motion.FORWARD));
@@ -161,11 +172,16 @@ public final class AccountActivity extends ScreenActivity {
     }
 
     private void login() {
+        if (busy) return;
         String email = validEmail();
         if (email == null) return;
         String password = textOf(R.id.input_password);
         if (password.isEmpty()) {
             reject(R.id.input_password, R.string.error_password);
+            return;
+        }
+        if (BuildConfig.FIREBASE_ENABLED) {
+            authenticate(FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password));
             return;
         }
         hash(R.id.btn_masuk, () -> app().accounts().passwordMatches(email, password), ok -> {
@@ -175,25 +191,72 @@ public final class AccountActivity extends ScreenActivity {
     }
 
     private void register() {
+        if (busy) return;
         String email = validEmail();
         if (email == null) return;
-        if (app().accounts().find(email) != null) {
+        if (!BuildConfig.FIREBASE_ENABLED && app().accounts().find(email) != null) {
             reject(R.id.input_email, R.string.error_registered);
             return;
         }
         String password = validPassword();
         if (password == null) return;
+        if (BuildConfig.FIREBASE_ENABLED) {
+            authenticate(FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password));
+            return;
+        }
         newEmail = email;
         newPassword = password;
         open(Screen.PLAYER, Motion.FORWARD);
     }
 
-    /** Pemilih akun Google masih tiruan. Dua akun contoh berasal dari desain. */
     private void chooseGoogle(boolean firstTime) {
+        if (busy) return;
+        if (BuildConfig.FIREBASE_ENABLED) {
+            authenticate(OnlineAccount.google(this));
+            return;
+        }
         DesignLayout sheet = openSheet(R.layout.sheet_google);
         click(sheet, R.id.btn_akun_andrian, () -> useGoogle(getString(R.string.demo_email), firstTime));
         click(sheet, R.id.btn_akun_kezia, () -> useGoogle(getString(R.string.demo_email_2), firstTime));
         click(sheet, R.id.btn_batal, this::closeSheet);
+    }
+
+    private void authenticate(Task<AuthResult> request) {
+        busy = true;
+        request.addOnCompleteListener(result -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (!result.isSuccessful()) {
+                busy = false;
+                Exception error = result.getException();
+                if (error instanceof GetCredentialCancellationException) return;
+                if (error instanceof FirebaseAuthUserCollisionException) {
+                    reject(R.id.input_email, R.string.error_registered);
+                    return;
+                }
+                Toast.makeText(this, error instanceof GetCredentialException
+                        ? R.string.google_failed : R.string.auth_failed, Toast.LENGTH_LONG).show();
+                return;
+            }
+            var info = result.getResult().getAdditionalUserInfo();
+            syncProfile(null, info != null && info.isNewUser());
+        });
+    }
+
+    private void syncProfile(String name, boolean chooseName) {
+        busy = true;
+        OnlineAccount.sync(app(), name).addOnCompleteListener(result -> {
+            if (isFinishing() || isDestroyed()) return;
+            busy = false;
+            if (!result.isSuccessful()) {
+                if (name == null) app().session().end();
+                Toast.makeText(this, name == null ? R.string.profile_failed : R.string.profile_save_failed,
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            app().session().start(result.getResult());
+            if (chooseName) open(Screen.PLAYER, Motion.FADE);
+            else openFrom(RoomActivity.class);
+        });
     }
 
     private void useGoogle(String email, boolean firstTime) {
@@ -206,11 +269,16 @@ public final class AccountActivity extends ScreenActivity {
 
     private void leaveName() {
         app().session().end();
+        if (BuildConfig.FIREBASE_ENABLED) OnlineAccount.clearCredentials(this);
         open(Screen.REGISTER, Motion.BACK);
     }
 
     private void finishRegistration(String name) {
         if (busy) return;
+        if (BuildConfig.FIREBASE_ENABLED) {
+            syncProfile(name, false);
+            return;
+        }
         if (newEmail == null) {
             Account account = app().session().account();
             app().accounts().rename(account.email, name);
@@ -226,10 +294,21 @@ public final class AccountActivity extends ScreenActivity {
         }, this::enterHome);
     }
 
-    /** Belum ada server email, jadi tautan pemulihan langsung membuka layar sandi baru. */
     private void requestReset() {
+        if (busy) return;
         String email = validEmail();
         if (email == null) return;
+        if (BuildConfig.FIREBASE_ENABLED) {
+            busy = true;
+            FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(result -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                Toast.makeText(this, result.isSuccessful() ? R.string.reset_sent : R.string.reset_failed,
+                        Toast.LENGTH_LONG).show();
+                if (result.isSuccessful()) open(Screen.LOGIN, Motion.BACK);
+            });
+            return;
+        }
         if (app().accounts().find(email) == null) {
             reject(R.id.input_email, R.string.error_unknown_email);
             return;
