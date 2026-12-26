@@ -170,6 +170,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
             code = joinCode;
             show(Screen.RESUME, Motion.NONE);
         } else if (hasSession(this, userId)) {
+            code = getSharedPreferences("room", MODE_PRIVATE).getString(userId, null);
             show(Screen.RESUME, Motion.NONE);
         } else {
             show(Screen.DRAW, Motion.NONE);
@@ -950,7 +951,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         gpsResetPill = null;
         boolean mapScreen = LiveMapChrome.isMapScreen(screen);
         screenHost().setTransparentBackdrop(mapScreen);
-        mapView.setVisibility(mapScreen ? View.VISIBLE : View.INVISIBLE);
+        mapView.setMapVisible(mapScreen);
 
         if (mapScreen) {
             LiveMapChrome.stripStaticMap(view, screen);
@@ -1325,6 +1326,9 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
     }
 
     private void updateResumeView(boolean online) {
+        setText(R.id.connection_status, getString(state == null
+                ? R.string.room_connecting : online ? R.string.room_connected : R.string.koneksi_terputus));
+        find(R.id.active_room_title).setVisibility(state == null ? View.INVISIBLE : View.VISIBLE);
         if (state != null) {
             setText(R.id.kode_room, state.optString("code", "—"));
             setText(R.id.nama_lokasi, areaName.isEmpty() ? getString(R.string.area_gps) : areaName);
@@ -1334,9 +1338,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         }
         view().bind(data);
         if (state == null) {
-            setText(R.id.info_koneksi, online
-                    ? "Menghubungkan ke room…"
-                    : getString(R.string.connection_waiting));
+            setText(R.id.info_koneksi, getString(R.string.room_checking));
         } else {
             setText(R.id.info_koneksi, getString(online
                     ? R.string.koneksi_kembali_lanjutkan_ronde_dengan_p
@@ -2085,6 +2087,7 @@ public final class LiveActivity extends ScreenActivity implements LocationListen
         public CharSequence text(String key) {
             switch (key) {
                 case "mode":
+                    if (state == null && screen() == Screen.RESUME) return "—";
                     return LiveLobbyBinder.modeLabel(LiveActivity.this, currentModeKey());
                 case "radiusLabel":
                     return getString(R.string.radius_label, selectedRadius);

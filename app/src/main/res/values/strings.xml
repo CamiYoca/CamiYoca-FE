@@ -58,6 +58,9 @@
     <string name="lanjut">Lanjut</string>
     <string name="persetujuan">Persetujuan</string>
     <string name="koneksi_terputus">KONEKSI TERPUTUS</string>
+    <string name="room_connecting">MENGHUBUNGKAN</string>
+    <string name="room_connected">TERHUBUNG</string>
+    <string name="room_checking">Memeriksa room…</string>
     <string name="room_masih_aktif">Room masih aktif</string>
     <string name="koneksi_kembali_lanjutkan_ronde_dengan_p">Koneksi kembali. Lanjutkan ronde\ndengan peran yang sama.</string>
     <string name="kode_room">Kode room</string>

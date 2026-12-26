@@ -85,7 +85,10 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
     private static final List<PatternItem> TRAIL_PATTERN = Arrays.asList(new Dot(), new Gap(14f));
     private static final List<PatternItem> RING_DASH = Arrays.asList(new Dash(18f), new Gap(10f));
 
-    private final MapView mapView;
+    private MapView mapView;
+    private Bundle savedMapState;
+    private boolean resumed, destroyed;
+    private final Runnable loadMap = this::createVisibleMap;
     private final TextView placeholder;
     private final float dp;
     private final Map<String, BitmapDescriptor> iconCache = new HashMap<>();
@@ -117,30 +120,55 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
         placeholder.setGravity(Gravity.CENTER);
         addView(placeholder, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
-        mapView = new MapView(context);
-        addView(mapView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
     }
 
     void dispatchCreate(Bundle savedInstanceState) {
-        if (created) return;
+        if (savedInstanceState != null) savedMapState = savedInstanceState.getBundle(MAP_STATE_KEY);
+    }
+
+    void setMapVisible(boolean visible) {
+        setVisibility(visible ? VISIBLE : INVISIBLE);
+        removeCallbacks(loadMap);
+        if (visible && resumed && !created) post(loadMap);
+    }
+
+    // Jangan inisialisasi renderer Google Maps selama masuk room atau menunggu di lobi.
+    // Render terakhir disimpan di pendingRender sampai onMapReady.
+    private void createVisibleMap() {
+        if (created || destroyed || !resumed || getVisibility() != VISIBLE) return;
         try {
             MapsInitializer.initialize(getContext().getApplicationContext());
-            Bundle mapBundle = savedInstanceState == null ? null : savedInstanceState.getBundle(MAP_STATE_KEY);
-            mapView.onCreate(mapBundle);
-            mapView.getMapAsync(this);
+            mapView = new MapView(getContext());
+            addView(mapView, 0, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+            mapView.onCreate(savedMapState);
+            savedMapState = null;
             created = true;
-        } catch (Throwable ignored) {
+            mapView.onStart();
+            mapView.onResume();
+            mapView.getMapAsync(this);
+        } catch (RuntimeException unavailable) {
             placeholder.setText("Peta belum tersedia di perangkat ini.");
         }
     }
 
     void dispatchStart() { if (created) mapView.onStart(); }
-    void dispatchResume() { if (created) mapView.onResume(); }
-    void dispatchPause() { if (created) mapView.onPause(); }
+    void dispatchResume() {
+        resumed = true;
+        if (created) mapView.onResume();
+        else if (getVisibility() == VISIBLE) post(loadMap);
+    }
+    void dispatchPause() {
+        resumed = false;
+        removeCallbacks(loadMap);
+        if (created) mapView.onPause();
+    }
     void dispatchStop() { if (created) mapView.onStop(); }
     void dispatchLowMemory() { if (created) mapView.onLowMemory(); }
 
     void dispatchDestroy() {
+        destroyed = true;
+        removeCallbacks(loadMap);
+        pendingRender = null;
         if (created) {
             mapView.onDestroy();
             created = false;
@@ -154,7 +182,10 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
     }
 
     void dispatchSaveInstanceState(Bundle outState) {
-        if (!created) return;
+        if (!created) {
+            if (savedMapState != null) outState.putBundle(MAP_STATE_KEY, savedMapState);
+            return;
+        }
         Bundle mapBundle = outState.getBundle(MAP_STATE_KEY);
         if (mapBundle == null) {
             mapBundle = new Bundle();
@@ -195,6 +226,7 @@ final class LiveMapView extends FrameLayout implements OnMapReadyCallback {
 
     @Override
     public void onMapReady(@NonNull GoogleMap googleMap) {
+        if (destroyed) return;
         map = googleMap;
         placeholder.setVisibility(GONE);
         map.setMapType(GoogleMap.MAP_TYPE_NORMAL);

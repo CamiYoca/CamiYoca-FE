@@ -1,5 +1,6 @@
 package com.camiyoca.app.account;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.method.PasswordTransformationMethod;
 import android.util.Patterns;
@@ -39,6 +40,13 @@ public final class AccountActivity extends ScreenActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Peluncur bisa membuka ikon lagi saat lobi atau ronde masih di tumpukan.
+        Intent intent = getIntent();
+        if (!isTaskRoot() && Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish();
+            return;
+        }
         if (app().session().account() != null) {
             openFrom(RoomActivity.class);
             return;

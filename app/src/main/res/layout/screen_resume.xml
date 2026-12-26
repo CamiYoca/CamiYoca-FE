@@ -6,6 +6,7 @@
     android:background="@drawable/bg_layar_2">
 
     <TextView
+        android:id="@+id/connection_status"
         android:layout_width="366dp"
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_extrabold"
@@ -28,6 +29,7 @@
         app:layout_y="121dp" />
 
     <ImageView
+        android:id="@+id/active_room_title"
         android:layout_width="216dp"
         android:layout_height="22dp"
         android:accessibilityHeading="true"
@@ -129,7 +131,7 @@
         android:fontFamily="@font/nunito_sans_extrabold"
         android:gravity="end"
         android:maxLines="1"
-        android:text="@string/closing_net"
+        android:text="—"
         android:textColor="#142344"
         android:textSize="16dp"
         app:bindText="mode"
