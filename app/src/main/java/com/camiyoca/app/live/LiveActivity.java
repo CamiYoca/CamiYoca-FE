@@ -28,17 +28,22 @@ import androidx.core.view.WindowInsetsCompat;
 import com.camiyoca.app.CamiYocaApp;
 import com.camiyoca.app.R;
 import com.camiyoca.app.account.Account;
-import com.camiyoca.app.account.OnlineAccount;
 import com.camiyoca.app.game.RoomCode;
 
 import org.json.JSONObject;
+
 import java.util.Map;
 
-/** Satu permintaan aktif agar balasan lama tidak menimpa aksi atau ronde baru. */
-public final class LiveActivity extends AppCompatActivity implements LocationListener {
+/** Sinkronisasi lobi, GPS, dan aksi ronde secara real-time melalui WebSocket. */
+public final class LiveActivity extends AppCompatActivity implements LocationListener, RoomSocket.Listener {
+    private static final long GPS_INTERVAL_MS = 1_000L;
+    private static final long GPS_MIN_GAP_MS = 900L;
+
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable poll = this::poll;
+    private final Runnable gpsTick = this::pushGps;
+    private final Runnable retrySync = this::syncState;
     private final RoomSync sync = new RoomSync();
+    private RoomSocket socket;
     private LocationManager gps;
     private Location fix;
     private String userId, code, phase;
@@ -66,6 +71,7 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         if (account == null) { finish(); return; }
         userId = account.id;
         gps = getSystemService(LocationManager.class);
+        socket = new RoomSocket(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -80,12 +86,12 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         status.setTextSize(14);
         int pad = Math.round(16 * getResources().getDisplayMetrics().density);
         status.setPadding(pad, pad, pad, pad / 2);
-        status.setText("Memeriksa room…");
+        status.setText("Menghubungkan ke server…");
         layout.addView(status);
         scroll = new ScrollView(this);
         layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
-        lobby = new LobbyView(this, ((CamiYocaApp)getApplication()).room(),
+        lobby = new LobbyView(this, ((CamiYocaApp) getApplication()).room(),
                 getIntent().getBooleanExtra("impostor", false), this::create, this::submit, this::back);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { back(); }
@@ -105,13 +111,16 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
     private void listen() {
         if (!started || !precise() || gps == null) return;
         if (gps.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            gps.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, this);
+            gps.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MS, 0, this);
         } else status.setText("Aktifkan GPS lalu kembali ke aplikasi.");
     }
 
     @Override public void onLocationChanged(Location location) {
         fix = location;
-        if (state == null && !checking && !busy) status.setText(gpsLabel());
+        if (state == null && !checking && !busy && socket.isConnected()) {
+            status.setText(gpsLabel());
+        }
+        pushGps();
     }
 
     private boolean fresh() {
@@ -128,15 +137,22 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         super.onStart();
         if (userId == null) return;
         started = true;
+        sync.invalidate();
+        sync.resetCadence();
         listen();
-        poll();
+        status.setText("Menghubungkan ke server…");
+        socket.start();
     }
 
     @Override protected void onStop() {
         started = false;
+        busy = false;
+        launching = false;
         sync.invalidate();
         queued = null;
-        handler.removeCallbacks(poll);
+        handler.removeCallbacks(gpsTick);
+        handler.removeCallbacks(retrySync);
+        if (socket != null) socket.stop();
         if (gps != null) gps.removeUpdates(this);
         fix = null;
         super.onStop();
@@ -146,16 +162,102 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         return state != null && state.optJSONObject("game") != null && !state.optJSONObject("game").isNull("result");
     }
 
-    private void poll() {
-        if (!started || busy || isFinishing()) return;
-        if (leaving) { send("leave", null); return; }
-        if (checking) { send("current", null); return; }
-        if (state == null || ended()) return;
+    private boolean tracking() {
+        if (state == null || ended()) return false;
         JSONObject round = state.optJSONObject("game");
-        boolean tracking = round != null && !round.optJSONObject("self").isNull("gpsDeadline");
-        if (sync.shouldSendLocation(tracking, fresh())) {
-            send("action", new JSONObject(Map.of("type", "location", "lat", fix.getLatitude(), "lng", fix.getLongitude())));
-        } else send("get", null);
+        return round != null && !round.optJSONObject("self").isNull("gpsDeadline");
+    }
+
+    private void scheduleGpsTick() {
+        handler.removeCallbacks(gpsTick);
+        if (started && socket.isConnected() && tracking()) {
+            handler.postDelayed(gpsTick, GPS_INTERVAL_MS);
+        }
+    }
+
+    private void pushGps() {
+        if (!started || busy || leaving || isFinishing() || !socket.isConnected()) return;
+        if (!tracking()) return;
+        long now = SystemClock.elapsedRealtime();
+        if (sync.shouldSendLocationAt(true, fresh(), now, GPS_MIN_GAP_MS)) {
+            sync.markLocationSent(now);
+            send("action", new JSONObject(Map.of(
+                    "type", "location",
+                    "lat", fix.getLatitude(),
+                    "lng", fix.getLongitude())));
+        } else {
+            scheduleGpsTick();
+        }
+    }
+
+    private void syncState() {
+        if (!started || busy || isDestroyed() || isFinishing() || !socket.isConnected()) return;
+        handler.removeCallbacks(retrySync);
+        if (leaving) {
+            send("leave", null);
+        } else if (checking || code == null) {
+            send("current", null);
+        } else if (!ended()) {
+            send("get", null);
+        } else {
+            status.setText("Ronde selesai");
+        }
+    }
+
+    @Override public void onConnected() {
+        if (!started || isDestroyed() || isFinishing()) return;
+        handler.removeCallbacks(retrySync);
+        sync.invalidate();
+        sync.resetCadence();
+        busy = false;
+        launching = false;
+        syncState();
+    }
+
+    @Override public void onDisconnected(String message) {
+        if (isDestroyed() || isFinishing()) return;
+        sync.invalidate();
+        busy = false;
+        launching = false;
+        handler.removeCallbacks(gpsTick);
+        handler.removeCallbacks(retrySync);
+        if (!ended()) status.setText(message);
+    }
+
+    @Override public void onState(JSONObject snapshot) {
+        if (!started || isDestroyed() || isFinishing() || leaving) return;
+        String incoming = snapshot.optString("code");
+        if (launching && code != null && !code.equals(incoming)) return;
+        handler.removeCallbacks(retrySync);
+        applySnapshot(snapshot);
+    }
+
+    @Override public void onKicked(String message) {
+        if (isDestroyed() || isFinishing()) return;
+        toast(message);
+        closeRoom();
+    }
+
+    @Override public void onClosed(String message) {
+        if (isDestroyed() || isFinishing()) return;
+        toast(message);
+        closeRoom();
+    }
+
+    @Override public void onFatalError(int statusCode, String message) {
+        if (isDestroyed() || isFinishing()) return;
+        toast(message);
+        closeRoom();
+    }
+
+    private void applySnapshot(JSONObject snapshot) {
+        checking = false;
+        if (started) sync.receivedSnapshot();
+        state = snapshot;
+        code = snapshot.optString("code");
+        getSharedPreferences("room", MODE_PRIVATE).edit().putString(userId, code).apply();
+        render();
+        scheduleGpsTick();
     }
 
     private boolean canPlay() {
@@ -168,6 +270,10 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
 
     private void create(JSONObject settings) {
         if (busy || !canPlay()) return;
+        if (!socket.isConnected()) {
+            toast("Menunggu koneksi server…");
+            return;
+        }
         try {
             settings.put("lat", fix.getLatitude()).put("lng", fix.getLongitude());
         } catch (org.json.JSONException invalid) {
@@ -180,6 +286,10 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
     private void submit(String operation, JSONObject body) {
         if (leaving || launching || queued != null || !started) return;
         if ((operation.equals("start") || (operation.equals("ready") && body.optBoolean("ready"))) && !canPlay()) return;
+        if (!socket.isConnected()) {
+            toast("Koneksi terputus. Menghubungkan ulang…");
+            return;
+        }
         if (busy) {
             queued = () -> submit(operation, body);
             return;
@@ -188,81 +298,144 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
     }
 
     private void send(String operation, JSONObject body) {
-        handler.removeCallbacks(poll);
+        handler.removeCallbacks(gpsTick);
         busy = true;
         launching = operation.equals("join") || operation.equals("create") || operation.equals("rematch");
-        boolean read = operation.equals("get") || operation.equals("current");
-        String path = "/rooms";
-        if (operation.equals("current")) path += "/current";
-        else if (!operation.equals("create")) path += "/" + code + (read ? "" : "/" + operation);
         if (launching) status.setText("Menghubungkan ke room…");
-        OnlineAccount.request(read ? "GET" : "POST", path, body)
-                .whenCompleteAsync((response, error) -> {
-                    if (isDestroyed() || isFinishing()) return;
-                    busy = launching = false;
-                    if (error != null) failed(operation, error);
-                    else if (operation.equals("leave")) closeRoom();
-                    else if (operation.equals("current") && response.isNull("code")) {
-                        checking = false;
-                        forget();
-                        String join = RoomCode.parse(getIntent().getStringExtra("code"));
-                        if (join != null) {
-                            code = join;
-                            send("join", null);
-                        } else {
-                            status.setText(gpsLabel());
+
+        String event;
+        JSONObject payload;
+        switch (operation) {
+            case "current":
+                event = "room:current";
+                payload = null;
+                break;
+            case "create":
+                event = "room:create";
+                payload = body;
+                break;
+            case "join":
+                event = "room:join";
+                payload = RoomSocket.wrap(code, null, null);
+                break;
+            case "get":
+                event = "room:get";
+                payload = RoomSocket.wrap(code, null, null);
+                break;
+            case "ready":
+                event = "room:ready";
+                payload = RoomSocket.wrap(code, "ready", body.optBoolean("ready"));
+                break;
+            case "settings":
+                event = "room:settings";
+                payload = RoomSocket.wrap(code, "settings", body);
+                break;
+            case "kick":
+                event = "room:kick";
+                payload = RoomSocket.wrap(code, "targetId", body.optString("targetId"));
+                break;
+            case "start":
+                event = "room:start";
+                payload = RoomSocket.wrap(code, null, null);
+                break;
+            case "action":
+                event = "room:action";
+                payload = RoomSocket.wrap(code, "action", body);
+                break;
+            case "leave":
+                event = "room:leave";
+                payload = RoomSocket.wrap(code, null, null);
+                break;
+            case "rematch":
+                event = "room:rematch";
+                payload = RoomSocket.wrap(code, null, null);
+                break;
+            default:
+                busy = launching = false;
+                throw new IllegalArgumentException("Operasi tidak dikenal: " + operation);
+        }
+
+        socket.call(event, payload, new RoomSocket.Callback() {
+            @Override public void onSuccess(JSONObject response) {
+                if (isDestroyed() || isFinishing()) return;
+                busy = launching = false;
+                if (operation.equals("leave")) {
+                    closeRoom();
+                    return;
+                }
+                if (operation.equals("current") && response.isNull("code")) {
+                    checking = false;
+                    forget();
+                    String join = RoomCode.parse(getIntent().getStringExtra("code"));
+                    if (join != null) {
+                        code = join;
+                        send("join", null);
+                    } else {
+                        status.setText(gpsLabel());
+                        if (lobby.getParent() == null) {
+                            scroll.removeAllViews();
                             scroll.addView(lobby);
                             lobby.setup();
                         }
-                    } else {
-                        checking = false;
-                        if (started) sync.receivedSnapshot();
-                        state = response;
-                        code = response.optString("code");
-                        getSharedPreferences("room", MODE_PRIVATE).edit().putString(userId, code).apply();
-                        render();
                     }
-                    if (isFinishing() || busy || !started) return;
-                    Runnable next = queued;
-                    queued = null;
-                    if (leaving) poll();
-                    else if (next != null && error == null && !ended()) next.run();
-                    if (!busy && (checking || (state != null && !ended())))
-                        handler.postDelayed(poll, error != null ? 2000 : game == null ? 1500 : 850);
-                }, getMainExecutor());
+                } else {
+                    applySnapshot(response);
+                }
+                drainQueue();
+            }
+
+            @Override public void onFailure(int statusCode, String message) {
+                if (isDestroyed() || isFinishing()) return;
+                busy = launching = false;
+                failed(operation, statusCode, message);
+                if (!isFinishing() && started && socket.isConnected()) {
+                    scheduleGpsTick();
+                }
+            }
+        });
     }
 
-    private void failed(String operation, Throwable error) {
+    private void drainQueue() {
+        if (isFinishing() || busy || !started) return;
+        Runnable next = queued;
+        queued = null;
+        if (leaving && socket.isConnected()) send("leave", null);
+        else if (next != null && !ended()) next.run();
+        else scheduleGpsTick();
+    }
+
+    private void failed(String operation, int statusCode, String message) {
         sync.invalidate();
         boolean exit = leaving;
         leaving = false;
-        String message = "Koneksi terputus. Periksa jaringanmu.";
-        if (error instanceof OnlineAccount.ApiException) {
-            OnlineAccount.ApiException api = (OnlineAccount.ApiException)error;
-            message = api.getMessage();
-            if (api.status == 401 || api.status == 403 || api.status == 404 || operation.equals("join")) {
-                toast(message);
-                closeRoom();
-                return;
-            }
-            if (operation.equals("leave") && api.status == 409) {
-                closeRoom();
-                return;
-            }
-            if (operation.equals("action") && api.status == 409) {
-                toast(message);
-                queued = null;
-                if (started) send("get", null);
-                return;
-            }
+        if (statusCode == 401 || statusCode == 403 || statusCode == 404 || operation.equals("join")) {
+            toast(message);
+            closeRoom();
+            return;
         }
-        if (operation.equals("create") || operation.equals("join")) {
+        if (operation.equals("leave") && statusCode == 409) {
+            closeRoom();
+            return;
+        }
+        if (operation.equals("action") && statusCode == 409) {
+            toast(message);
+            queued = null;
+            if (started && socket.isConnected()) send("get", null);
+            return;
+        }
+        if (operation.equals("create")) {
             toast(message);
             finish();
             return;
         }
         status.setText(message);
-        if (exit || !operation.equals("get") && !operation.equals("current") && !operation.equals("action")) toast(message);
+        if ((operation.equals("current") || operation.equals("get")) && (statusCode == 0 || statusCode >= 500)) {
+            handler.removeCallbacks(retrySync);
+            handler.postDelayed(retrySync, 2_000L);
+        }
+        if (exit || (!operation.equals("get") && !operation.equals("current") && !operation.equals("action"))) {
+            toast(message);
+        }
     }
 
     private void render() {
@@ -300,7 +473,7 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
                 .setPositiveButton("Keluar", (dialog, which) -> {
                     leaving = true;
                     queued = null;
-                    if (!busy) poll();
+                    if (!busy && socket.isConnected()) send("leave", null);
                 }).show();
     }
 
@@ -314,6 +487,7 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
 
     private void closeRoom() {
         forget();
+        if (socket != null) socket.stop();
         setResult(RESULT_OK);
         finish();
     }

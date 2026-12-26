@@ -42,7 +42,8 @@ import javax.net.ssl.HttpsURLConnection;
 
 /** Firebase menangani autentikasi. Profil dan statistik bersumber dari API. */
 public final class OnlineAccount {
-    private static final String API = "https://camiyoca-be.yanzz.dev/api/v1";
+    public static final String ORIGIN = "https://camiyoca-be.yanzz.dev";
+    private static final String API = ORIGIN + "/api/v1";
 
     private static final Executor NETWORK = Executors.newFixedThreadPool(3);
 
@@ -96,6 +97,32 @@ public final class OnlineAccount {
             super(message);
             this.status = status;
         }
+    }
+
+    /** Mengambil Firebase ID token terbaru untuk autentikasi REST maupun WebSocket. */
+    public static CompletableFuture<String> idToken(boolean forceRefresh) {
+        CompletableFuture<String> result = new CompletableFuture<>();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            result.completeExceptionally(new ApiException(401, "Silakan masuk dahulu."));
+            return result;
+        }
+        user.getIdToken(forceRefresh).addOnCompleteListener(NETWORK, task -> {
+            if (result.isCancelled()) return;
+            try {
+                if (!task.isSuccessful()) {
+                    throw new IOException("Sesi belum dapat diperbarui. Periksa koneksi.");
+                }
+                String token = task.getResult().getToken();
+                if (token == null || !current(user)) {
+                    throw new ApiException(401, "Silakan masuk kembali.");
+                }
+                result.complete(token);
+            } catch (Exception error) {
+                result.completeExceptionally(error);
+            }
+        });
+        return result;
     }
 
     /** Hasil selesai di utas jaringan. Pindahkan perubahan tampilan ke utas utama. */

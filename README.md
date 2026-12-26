@@ -51,8 +51,8 @@ Pengembang lain bisa melihat sidik jari debug masing-masing dengan `.\gradlew.ba
 
 ## Integrasi Android
 
-- **account** menangani Firebase Authentication dan cache profil yang sudah diverifikasi.
-- **room** menampilkan beranda, pengaturan, dan pemindai QR. **live** memulihkan keanggotaan lewat GET /rooms/current serta menampilkan lobi, arena, misi, voting, dan hasil dari server.
+- **account** menangani Firebase Authentication dan cache profil yang sudah diverifikasi lewat REST API.
+- **room** menampilkan beranda, pengaturan, dan pemindai QR. **live** terhubung secara real-time melalui WebSocket (`Socket.IO` ke `wss://camiyoca-be.yanzz.dev/socket.io`) dengan pemulihan sesi (`room:current` / `room:get`), pengiriman lokasi GPS, serta push instan untuk lobi, radar, tag, misi, voting, hasil ronde, dan **Main lagi**.
 - **mission** berisi sepuluh permainan singkat. **game** dan **ui** berisi pilihan permainan, pemetaan avatar, dan komponen tampilan.
 
 ## Pemeriksaan sebelum distribusi luas

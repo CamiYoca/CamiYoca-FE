@@ -26,4 +26,14 @@ public class RoomSyncTest {
         sync.receivedSnapshot();
         assertTrue(sync.shouldSendLocation(true, true));
     }
+
+    @Test public void websocketGpsThrottlePreventsDuplicateRapidUpdatesAndResetsOnReconnect() {
+        sync.receivedSnapshot();
+        assertTrue(sync.shouldSendLocationAt(true, true, 1_000L, 900L));
+        sync.markLocationSent(1_000L);
+        assertFalse(sync.shouldSendLocationAt(true, true, 1_500L, 900L));
+        assertTrue(sync.shouldSendLocationAt(true, true, 1_900L, 900L));
+        sync.resetCadence();
+        assertTrue(sync.shouldSendLocationAt(true, true, 1_950L, 900L));
+    }
 }
