@@ -1,28 +1,22 @@
 package com.camiyoca.app.room;
 
-import android.app.Activity;
-import android.bluetooth.BluetoothManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.KeyEvent;
-import android.view.MotionEvent;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
-import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.view.ViewCompat;
 
-import com.camiyoca.app.BuildConfig;
 import com.camiyoca.app.R;
 import com.camiyoca.app.account.AccountActivity;
 import com.camiyoca.app.account.NameForm;
@@ -31,9 +25,6 @@ import com.camiyoca.app.game.GameMode;
 import com.camiyoca.app.game.Room;
 import com.camiyoca.app.game.RoomCode;
 import com.camiyoca.app.game.TagRange;
-import com.camiyoca.app.game.Zone;
-import com.camiyoca.app.impostor.ImpostorActivity;
-import com.camiyoca.app.match.MatchActivity;
 import com.camiyoca.app.ui.DesignLayout;
 import com.camiyoca.app.ui.FieldError;
 import com.camiyoca.app.ui.Motion;
@@ -41,23 +32,20 @@ import com.camiyoca.app.ui.Screen;
 import com.camiyoca.app.ui.ScreenActivity;
 import com.camiyoca.app.ui.ScreenData;
 
+import com.camiyoca.app.live.LiveActivity;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+
 import java.util.Locale;
 
 /** Beranda, profil, pengaturan room, dan lobi. */
 public final class RoomActivity extends ScreenActivity {
-    /** Hasil dari activity ronde: kembali ke lobi untuk main lagi. */
-    public static final int RESULT_AGAIN = Activity.RESULT_FIRST_USER;
-    /** Hasil dari Impostor: kembali ke pilihan mode. */
-    public static final int RESULT_MODES = Activity.RESULT_FIRST_USER + 1;
-
     private RoomData data;
     private Room room;
     private boolean renaming;
     /** Tujuan setelah pemain menyetujui aturan aman. */
     private Screen afterSafety = Screen.MODES;
-
-    private final ActivityResultLauncher<Intent> rounds = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), this::onRoundClosed);
 
     @Override
     protected void onCreate(Bundle state) {
@@ -69,6 +57,7 @@ public final class RoomActivity extends ScreenActivity {
             return;
         }
         show(Screen.HOME, Motion.NONE);
+        if (LiveActivity.hasSession(this, data.account().id)) openLive(false);
     }
 
     @Override
@@ -126,49 +115,17 @@ public final class RoomActivity extends ScreenActivity {
                     room.swapRoles = !room.swapRoles;
                     showSwap();
                 });
-                click(R.id.btn_atur_zona, () -> show(Screen.DRAW, Motion.FORWARD));
+                click(R.id.btn_atur_zona, () -> openLive(false));
                 showRange();
                 showSwap();
-                break;
-            case DRAW:
-                bindZoneEditor();
-                break;
-            case ZONE:
-                placeBoundary();
-                click(R.id.btn_buka_lobi, () -> show(Screen.LOBBY, Motion.FORWARD));
-                break;
-            case LOBBY:
-            case READY:
-                takeSeats();
-                click(R.id.btn_undangan, () -> showOver(Screen.INVITE, Motion.UP));
-                click(R.id.btn_edit, () -> show(Screen.CONFIG, Motion.BACK));
-                if (screen == Screen.READY) click(R.id.btn_mulai_ronde, this::startRound);
                 break;
             case JOIN:
                 room.leaveSeats();
                 bindCode();
                 break;
-            case SCAN:
-                click(R.id.btn_gabung_room, this::enterRoom);
-                break;
-            case GUEST:
-                takeSeats();
-                click(R.id.btn_saya_siap, () -> show(Screen.WAIT, Motion.UPDATE));
-                break;
-            case WAIT:
-                takeSeats();
-                break;
-            case INVITE:
-                break;
             default:
                 throw new IllegalStateException("Bukan layar room: " + screen);
         }
-    }
-
-    @Override
-    protected void onTimeout(Screen screen) {
-        if (screen == Screen.LOBBY) show(Screen.READY, Motion.UPDATE);
-        else if (screen == Screen.WAIT) startRound();
     }
 
     @Override
@@ -185,22 +142,6 @@ public final class RoomActivity extends ScreenActivity {
             case CONFIG:
                 show(Screen.MODES, Motion.BACK);
                 return true;
-            case DRAW:
-                show(Screen.CONFIG, Motion.BACK);
-                return true;
-            case ZONE:
-                show(Screen.DRAW, Motion.BACK);
-                return true;
-            case LOBBY:
-            case READY:
-                show(Screen.ZONE, Motion.BACK);
-                return true;
-            case INVITE:
-                returnToHeld(Motion.DOWN);
-                return true;
-            case SCAN:
-                show(Screen.JOIN, Motion.BACK);
-                return true;
             default:
                 show(Screen.HOME, Motion.BACK);
                 return true;
@@ -211,43 +152,37 @@ public final class RoomActivity extends ScreenActivity {
 
     private void rename(String name) {
         if (renaming) return;
-        if (BuildConfig.FIREBASE_ENABLED) {
-            renaming = true;
-            DesignLayout form = view();
-            OnlineAccount.sync(app(), name).addOnCompleteListener(result -> {
-                renaming = false;
-                if (isDestroyed() || isFinishing()) return;
-                if (!result.isSuccessful()) {
-                    Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
-                    return;
-                }
-                data.refreshAccount();
-                if (view() == form) show(Screen.PROFILE, Motion.BACK);
-                else view().bind(data);
-            });
-            return;
-        }
-        app().accounts().rename(data.account().email, name);
-        data.refreshAccount();
-        show(Screen.PROFILE, Motion.BACK);
+        renaming = true;
+        DesignLayout form = view();
+        OnlineAccount.sync(app(), name).addOnCompleteListener(result -> {
+            renaming = false;
+            if (isDestroyed() || isFinishing()) return;
+            if (!result.isSuccessful()) {
+                Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
+                return;
+            }
+            data.refreshAccount();
+            if (view() == form) show(Screen.PROFILE, Motion.BACK);
+            else view().bind(data);
+        });
     }
 
     private void logOut() {
         app().session().end();
-        if (BuildConfig.FIREBASE_ENABLED) OnlineAccount.clearCredentials(this);
+        OnlineAccount.clearCredentials(this);
         room.leaveSeats();
         openFrom(AccountActivity.class);
     }
 
-    /** Titik GPS dan Bluetooth mengikuti keadaan perangkat tanpa meminta izin lokasi. */
+    /** Titik GPS dan internet mengikuti keadaan perangkat tanpa meminta izin lokasi. */
     private void showDeviceStatus() {
         LocationManager location = getSystemService(LocationManager.class);
         showStatus(R.id.status_gps, location != null && location.isLocationEnabled(),
                 R.string.gps_on, R.string.gps_off);
-        BluetoothManager bluetooth = getSystemService(BluetoothManager.class);
-        boolean on = bluetooth != null && bluetooth.getAdapter() != null
-                && bluetooth.getAdapter().isEnabled();
-        showStatus(R.id.status_bluetooth, on, R.string.bluetooth_on, R.string.bluetooth_off);
+        ConnectivityManager network = getSystemService(ConnectivityManager.class);
+        NetworkCapabilities caps = network.getNetworkCapabilities(network.getActiveNetwork());
+        showStatus(R.id.status_network, caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+                R.string.network_on, R.string.network_off);
     }
 
     private void showStatus(@IdRes int id, boolean on, @StringRes int yes, @StringRes int no) {
@@ -290,7 +225,7 @@ public final class RoomActivity extends ScreenActivity {
             room.shuffleMode();
             show(Screen.CONFIG, Motion.FORWARD);
         });
-        click(R.id.btn_impostor, () -> launch(ImpostorActivity.class));
+        click(R.id.btn_impostor, () -> { room.code = ""; openLive(true); });
     }
 
     private void bindMode(@IdRes int id, GameMode mode) {
@@ -317,90 +252,6 @@ public final class RoomActivity extends ScreenActivity {
     private void showSwap() {
         view().bind(data);
         ViewCompat.setStateDescription(find(R.id.btn_tukar_peran), data.text("swapLabel"));
-    }
-
-    // Zona
-
-    private void placeBoundary() {
-        Zone.Circle circle = room.zone.circle(Zone.FULL);
-        view().place(find(R.id.batas_zona), circle.x - circle.radius, circle.y - circle.radius,
-                circle.radius * 2, circle.radius * 2);
-    }
-
-    private void bindZoneEditor() {
-        bindRadius(R.id.btn_50_m, 50);
-        bindRadius(R.id.btn_75_m, 75);
-        bindRadius(R.id.btn_100_m, 100);
-        click(R.id.btn_tinjau_zona, () -> show(Screen.ZONE, Motion.FORWARD));
-
-        View map = new View(this);
-        map.setFocusable(true);
-        map.setContentDescription(getString(R.string.move_center));
-        map.setOnTouchListener((target, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_UP) target.performClick();
-            moveCenter(view().toDesignX(target.getLeft() + event.getX()),
-                    view().toDesignY(target.getTop() + event.getY()));
-            return true;
-        });
-        map.setOnKeyListener((target, key, event) ->
-                event.getAction() == KeyEvent.ACTION_DOWN && nudge(key));
-        addNudge(map, R.string.move_north, KeyEvent.KEYCODE_DPAD_UP);
-        addNudge(map, R.string.move_south, KeyEvent.KEYCODE_DPAD_DOWN);
-        addNudge(map, R.string.move_west, KeyEvent.KEYCODE_DPAD_LEFT);
-        addNudge(map, R.string.move_east, KeyEvent.KEYCODE_DPAD_RIGHT);
-        view().addAt(map, view().indexOfChild(find(R.id.btn_kembali)), 9, 164, 372, 402);
-        drawZone();
-    }
-
-    private void addNudge(View map, @StringRes int label, int key) {
-        ViewCompat.addAccessibilityAction(map, getString(label), (target, args) -> nudge(key));
-    }
-
-    private boolean nudge(int key) {
-        int x = room.zone.centerX(), y = room.zone.centerY();
-        switch (key) {
-            case KeyEvent.KEYCODE_DPAD_UP:
-                moveCenter(x, y - 6);
-                return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN:
-                moveCenter(x, y + 6);
-                return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-                moveCenter(x - 6, y);
-                return true;
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-                moveCenter(x + 6, y);
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private void moveCenter(float x, float y) {
-        room.zone.moveCenter(x, y);
-        drawZone();
-    }
-
-    private void bindRadius(@IdRes int id, int meters) {
-        click(id, () -> {
-            room.zone.setMeters(meters);
-            view().bind(data);
-            drawZone();
-        });
-    }
-
-    private void drawZone() {
-        Zone zone = room.zone;
-        placeBoundary();
-        view().shiftAnchors(zone.centerX() - Zone.DEFAULT_CENTER_X,
-                zone.centerY() - Zone.DEFAULT_CENTER_Y, 0, 0);
-        int radius = zone.radius(Zone.FULL);
-        view().setChildWidth(find(R.id.garis_radius), radius - 7);
-        view().place(find(R.id.ujung_radius),
-                zone.centerX() + radius - 5, zone.centerY() - 5, 10, 10);
-        find(R.id.btn_50_m).setSelected(zone.meters() == 50);
-        find(R.id.btn_75_m).setSelected(zone.meters() == 75);
-        find(R.id.btn_100_m).setSelected(zone.meters() == 100);
     }
 
     // Gabung room
@@ -435,7 +286,7 @@ public final class RoomActivity extends ScreenActivity {
             return true;
         });
         click(R.id.btn_gabung, this::submitCode);
-        click(R.id.btn_pindai_qr, () -> show(Screen.SCAN, Motion.FORWARD));
+        click(R.id.btn_pindai_qr, this::scan);
         showCode();
     }
 
@@ -444,59 +295,43 @@ public final class RoomActivity extends ScreenActivity {
         find(R.id.btn_gabung).setEnabled(!data.flag("codeIncomplete"));
     }
 
+    private void scan() {
+        GmsBarcodeScannerOptions options = new GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE).build();
+        GmsBarcodeScanning.getClient(this, options).startScan()
+                .addOnSuccessListener(this, barcode -> {
+                    String code = RoomCode.parse(barcode.getRawValue());
+                    if (code == null) {
+                        Toast.makeText(this, "QR ini tidak berisi kode room CamiYoca.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    ((EditText) find(R.id.input_code)).setText(code);
+                    submitCode();
+                }).addOnFailureListener(this, error ->
+                        Toast.makeText(this, "Pemindai tidak tersedia. Ketik kode dari host.", Toast.LENGTH_LONG).show());
+    }
+
     private void submitCode() {
-        switch (RoomCode.check(room.code)) {
-            case OK:
-                enterRoom();
-                break;
-            case ROOM_FULL:
-                rejectCode(R.string.error_code_full);
-                break;
-            case NOT_FOUND:
-                rejectCode(R.string.error_code_missing);
-                break;
-            default:
-                rejectCode(R.string.error_code_length);
-                break;
+        if (RoomCode.parse(room.code) == null) {
+            FieldError.show(view(), find(R.id.input_code), R.string.error_code_length);
+            return;
         }
+        openLive(false);
     }
 
-    private void rejectCode(@StringRes int message) {
-        FieldError.show(view(), find(R.id.input_code), message);
-    }
+    private final androidx.activity.result.ActivityResultLauncher<Intent> live =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK) return;
+                show(Screen.HOME, Motion.NONE);
+                OnlineAccount.sync(app(), null).addOnSuccessListener(this, ignored -> {
+                    data.refreshAccount();
+                    if (data.account() != null) view().bind(data);
+                });
+            });
 
-    /** Room contoh milik Raka memakai Closing Net. */
-    private void enterRoom() {
-        room.code = RoomCode.OPEN;
-        room.choose(GameMode.CLOSING_NET);
-        show(Screen.GUEST, Motion.FORWARD);
-    }
-
-    // Ronde
-
-    private void takeSeats() {
-        room.takeSeats();
-        view().bind(data);
-    }
-
-    private void startRound() {
-        launch(MatchActivity.class);
-    }
-
-    private void launch(Class<? extends ScreenActivity> target) {
-        rounds.launch(new Intent(this, target), ActivityOptionsCompat.makeCustomAnimation(
-                this, android.R.anim.fade_in, android.R.anim.fade_out));
-    }
-
-    private void onRoundClosed(ActivityResult result) {
-        if (data == null || data.account() == null) return;
-        if (result.getResultCode() == RESULT_AGAIN) {
-            room.swapStarter();
-            show(room.host ? Screen.READY : Screen.GUEST, Motion.NONE);
-        } else if (result.getResultCode() == RESULT_MODES) {
-            show(Screen.MODES, Motion.NONE);
-        } else {
-            show(Screen.HOME, Motion.NONE);
-        }
+    private void openLive(boolean impostor) {
+        live.launch(new Intent(this, LiveActivity.class)
+                .putExtra("code", room.host ? "" : room.code)
+                .putExtra("impostor", impostor));
     }
 }

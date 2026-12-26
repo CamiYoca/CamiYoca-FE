@@ -1,4 +1,0 @@
-<resources>
-    <!-- Build Firebase harus mendapat ID klien web dari google-services.json. -->
-    <string name="default_web_client_id" translatable="false"></string>
-</resources>

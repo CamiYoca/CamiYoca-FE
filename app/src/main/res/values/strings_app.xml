@@ -9,20 +9,11 @@
     <!-- Pesan formulir -->
     <string name="error_email">Tulis alamat email yang benar.</string>
     <string name="error_password">Kata sandi minimal 8 karakter.</string>
-    <string name="error_confirm">Kedua sandi belum sama.</string>
     <string name="error_login">Email atau kata sandi salah.</string>
     <string name="error_registered">Email ini sudah terdaftar. Silakan masuk.</string>
-    <string name="error_unknown_email">Email ini belum terdaftar.</string>
     <string name="error_code_length">Masukkan empat huruf kode room.</string>
     <string name="error_code_full">Room penuh. Enam pemain sudah bergabung.</string>
     <string name="error_code_missing">Room tidak ditemukan. Periksa kode dari host.</string>
-
-    <!-- Akun contoh yang dibuat saat aplikasi pertama kali dibuka -->
-    <string name="demo_email" translatable="false">nama@example.com</string>
-    <string name="demo_name" translatable="false">Andrian</string>
-    <string name="demo_password" translatable="false">KudaLautBiru</string>
-    <string name="demo_email_2" translatable="false">kezia@example.com</string>
-    <string name="demo_name_2" translatable="false">Kezia</string>
 
     <!-- Pemain -->
     <string name="player_naya">Naya</string>
@@ -66,8 +57,8 @@
     <string name="radius_label">Radius %1$d m</string>
     <string name="gps_on">GPS aktif</string>
     <string name="gps_off">GPS mati</string>
-    <string name="bluetooth_on">Bluetooth aktif</string>
-    <string name="bluetooth_off">Bluetooth mati</string>
+    <string name="network_on">Internet aktif</string>
+    <string name="network_off">Internet terputus</string>
     <string name="move_north">Geser ke utara</string>
     <string name="move_south">Geser ke selatan</string>
     <string name="move_west">Geser ke barat</string>

@@ -63,10 +63,12 @@ public class RoomTest {
 
     @Test
     public void roomCodeResults() {
-        assertEquals(RoomCode.Result.INCOMPLETE, RoomCode.check("KIT"));
-        assertEquals(RoomCode.Result.OK, RoomCode.check("KITA"));
-        assertEquals(RoomCode.Result.ROOM_FULL, RoomCode.check("IKAN"));
-        assertEquals(RoomCode.Result.NOT_FOUND, RoomCode.check("LAUT"));
+        assertEquals(null, RoomCode.parse("KIT"));
+        assertEquals(null, RoomCode.parse(null));
+        assertEquals(null, RoomCode.parse("https://example.org"));
+        assertEquals(null, RoomCode.parse("AB12"));
+        assertEquals("LAUT", RoomCode.parse(" laut "));
+        assertEquals("IKAN", RoomCode.parse("IKAN"));
     }
 
     @Test

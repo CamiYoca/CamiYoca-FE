@@ -27,18 +27,24 @@ import com.google.firebase.auth.GoogleAuthProvider;
 
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 import javax.net.ssl.HttpsURLConnection;
 
 /** Firebase menangani autentikasi. Profil dan statistik bersumber dari API. */
 public final class OnlineAccount {
     private static final String API = "https://camiyoca-be.yanzz.dev/api/v1";
+
+    private static final Executor NETWORK = Executors.newFixedThreadPool(3);
 
     private OnlineAccount() {}
 
@@ -83,43 +89,104 @@ public final class OnlineAccount {
                 });
     }
 
-    /** Nama kosong berarti sinkronisasi awal. Token hanya dipakai untuk satu permintaan. */
-    public static Task<String> sync(CamiYocaApp app, String name) {
+    public static final class ApiException extends IOException {
+        public final int status;
+
+        ApiException(int status, String message) {
+            super(message);
+            this.status = status;
+        }
+    }
+
+    /** Hasil selesai di utas jaringan. Pindahkan perubahan tampilan ke utas utama. */
+    public static CompletableFuture<JSONObject> request(String method, String path, JSONObject body) {
+        CompletableFuture<JSONObject> result = new CompletableFuture<>();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) return com.google.android.gms.tasks.Tasks.forException(new IOException());
-        return user.getIdToken(false).continueWith(app.background(), tokenTask -> {
-            String token = tokenTask.getResult().getToken();
-            if (token == null) throw new IOException();
-            HttpsURLConnection connection = (HttpsURLConnection) new URL(
-                    API + (name == null ? "/auth/firebase" : "/me")).openConnection();
+        if (user == null) {
+            result.completeExceptionally(new ApiException(401, "Silakan masuk dahulu."));
+            return result;
+        }
+        String json = body == null ? null : body.toString();
+        user.getIdToken(false).addOnCompleteListener(NETWORK, task -> {
+            if (result.isCancelled()) return;
             try {
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(10000);
-                connection.setInstanceFollowRedirects(false);
-                connection.setRequestMethod(name == null ? "POST" : "PATCH");
-                connection.setRequestProperty("Authorization", "Bearer " + token);
-                if (name != null) {
-                    connection.setRequestProperty("Content-Type", "application/json");
-                    connection.setDoOutput(true);
-                    try (OutputStream out = connection.getOutputStream()) {
-                        out.write(new JSONObject().put("name", name).toString().getBytes(StandardCharsets.UTF_8));
-                    }
+                if (!task.isSuccessful()) {
+                    throw new IOException("Sesi belum dapat diperbarui. Periksa koneksi.");
                 }
-                if (connection.getResponseCode() / 100 != 2) throw new IOException();
-                try (BufferedReader in = new BufferedReader(new InputStreamReader(
-                        connection.getInputStream(), StandardCharsets.UTF_8))) {
-                    JSONObject result = new JSONObject(in.lines().collect(java.util.stream.Collectors.joining()));
-                    if (!result.getBoolean("success")) throw new IOException();
-                    JSONObject profile = result.getJSONObject("data");
-                    String email = profile.getString("email");
-                    if (!email.equalsIgnoreCase(user.getEmail())) throw new IOException();
-                    app.accounts().saveProfile(new Account(email, profile.getString("name"),
-                            profile.getInt("played"), profile.getInt("wins"), profile.getInt("tags"), false));
-                    return email;
-                }
-            } finally {
-                connection.disconnect();
+                String token = task.getResult().getToken();
+                if (token == null || !current(user)) throw new ApiException(401, "Silakan masuk kembali.");
+                JSONObject data = exchange(method, path, json, token);
+                if (!current(user)) throw new ApiException(401, "Sesi sudah berakhir.");
+                result.complete(data);
+            } catch (Exception error) {
+                result.completeExceptionally(error);
             }
         });
+        return result;
+    }
+
+    private static boolean current(FirebaseUser user) {
+        FirebaseUser active = FirebaseAuth.getInstance().getCurrentUser();
+        return active != null && active.getUid().equals(user.getUid());
+    }
+
+    private static JSONObject exchange(String method, String path, String json, String token)
+            throws IOException {
+        if (!path.startsWith("/")) throw new IllegalArgumentException("Path API harus diawali /");
+        HttpsURLConnection connection = (HttpsURLConnection) new URL(API + path).openConnection();
+        try {
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(10000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setUseCaches(false);
+            connection.setRequestMethod(method);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            if (json != null) {
+                connection.setRequestProperty("Content-Type", "application/json");
+                connection.setDoOutput(true);
+                try (OutputStream out = connection.getOutputStream()) {
+                    out.write(json.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+            int status = connection.getResponseCode();
+            boolean ok = status / 100 == 2;
+            String fallback = "Server belum dapat memproses permintaan.";
+            InputStream stream = ok ? connection.getInputStream() : connection.getErrorStream();
+            if (stream == null) throw new ApiException(status, fallback);
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                JSONObject response = new JSONObject(in.lines().collect(java.util.stream.Collectors.joining()));
+                if (!ok || !response.optBoolean("success")) {
+                    throw new ApiException(status, response.optString("message", fallback));
+                }
+                return response.getJSONObject("data");
+            } catch (org.json.JSONException malformed) {
+                throw new ApiException(status, fallback);
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    /** Nama null berarti sinkronisasi awal. Profil hanya disimpan setelah respons terverifikasi. */
+    public static Task<String> sync(CamiYocaApp app, String name) {
+        TaskCompletionSource<String> out = new TaskCompletionSource<>();
+        JSONObject body = name == null ? null : new JSONObject(java.util.Collections.singletonMap("name", name));
+        request(name == null ? "POST" : "PATCH", name == null ? "/auth/firebase" : "/me", body)
+                .whenCompleteAsync((profile, error) -> {
+                    try {
+                        if (error != null) throw new IOException(error);
+                        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                        String id = profile.optString("id", "").trim();
+                        String email = profile.getString("email");
+                        if (id.isEmpty() || profile.isNull("id") || user == null
+                                || !email.equalsIgnoreCase(user.getEmail())) throw new IOException();
+                        app.accounts().saveProfile(new Account(id, email, profile.getString("name"),
+                                profile.getInt("played"), profile.getInt("wins"), profile.getInt("tags"), false));
+                        out.setResult(email);
+                    } catch (Exception failure) {
+                        out.setException(failure);
+                    }
+                }, app.background());
+        return out.getTask();
     }
 }

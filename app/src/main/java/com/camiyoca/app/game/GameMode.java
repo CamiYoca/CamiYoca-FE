@@ -4,7 +4,7 @@ import androidx.annotation.StringRes;
 
 import com.camiyoca.app.R;
 
-/** Tujuh mode kejar-kejaran. Impostor punya alur sendiri di paket impostor. */
+/** Tujuh mode kejar-kejaran. Pengaturan Impostor ditentukan oleh server. */
 public enum GameMode {
     CLASSIC(R.string.mode_classic, R.string.rule_classic, R.string.end_tagged),
     INFECTION(R.string.mode_infection, R.string.rule_infection, R.string.end_infected),

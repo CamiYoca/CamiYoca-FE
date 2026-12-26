@@ -36,7 +36,6 @@ public final class CamiYocaApp extends Application {
         return room;
     }
 
-    /** Hash kata sandi sengaja lambat, jadi tidak boleh berjalan di utas utama. */
     public Executor background() {
         return background;
     }

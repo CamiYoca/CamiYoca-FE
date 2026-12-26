@@ -13,8 +13,6 @@ public enum Screen {
     REGISTER(R.layout.screen_register),
     PLAYER(R.layout.screen_player),
     FORGOT(R.layout.screen_forgot),
-    RESET(R.layout.screen_reset),
-    SUCCESS(R.layout.screen_success),
 
     // Beranda dan room
     HOME(R.layout.screen_home),

@@ -1,20 +1,15 @@
 package com.camiyoca.app.account;
 
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.method.PasswordTransformationMethod;
 import android.util.Patterns;
 import android.view.MotionEvent;
-import android.view.View;
 import android.widget.EditText;
-import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
-import androidx.credentials.exceptions.GetCredentialException;
 
-import com.camiyoca.app.BuildConfig;
 import com.camiyoca.app.R;
 import com.camiyoca.app.room.RoomActivity;
 import com.camiyoca.app.ui.DesignLayout;
@@ -26,21 +21,15 @@ import com.camiyoca.app.ui.ScreenData;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
-
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /** Masuk, daftar, nama pemain, dan pemulihan kata sandi. */
 public final class AccountActivity extends ScreenActivity {
     private static final int MIN_PASSWORD = 8;
 
     private final ScreenData data = new FormData();
-    private boolean passwordShown, confirmShown;
-    /** Akun baru disimpan setelah nama pemain diisi. */
-    private String newEmail, newPassword;
-    private String resetEmail;
-    /** Sandi sedang di-hash. Sentuhan dan tombol kembali ditahan sampai selesai. */
+    private boolean passwordShown;
     private boolean busy;
 
     @Override
@@ -51,7 +40,7 @@ public final class AccountActivity extends ScreenActivity {
             return;
         }
         show(Screen.WELCOME, Motion.NONE);
-        if (BuildConfig.FIREBASE_ENABLED && FirebaseAuth.getInstance().getCurrentUser() != null) {
+        if (FirebaseAuth.getInstance().getCurrentUser() != null) {
             syncProfile(null, false);
         }
     }
@@ -72,14 +61,14 @@ public final class AccountActivity extends ScreenActivity {
             case LOGIN:
                 bindForm(() -> open(Screen.WELCOME, Motion.BACK), this::login);
                 this.<EditText>find(R.id.input_email).setText(app().session().lastEmail());
-                click(R.id.btn_lanjut_dengan_google, () -> chooseGoogle(false));
+                click(R.id.btn_lanjut_dengan_google, this::chooseGoogle);
                 click(R.id.btn_lupa_kata_sandi, () -> open(Screen.FORGOT, Motion.FORWARD));
                 click(R.id.btn_masuk, this::login);
                 click(R.id.btn_belum_punya_akun_daftar, () -> open(Screen.REGISTER, Motion.FORWARD));
                 break;
             case REGISTER:
                 bindForm(() -> open(Screen.WELCOME, Motion.BACK), this::register);
-                click(R.id.btn_lanjut_dengan_google, () -> chooseGoogle(true));
+                click(R.id.btn_lanjut_dengan_google, this::chooseGoogle);
                 click(R.id.btn_daftar, this::register);
                 click(R.id.btn_sudah_punya_akun_masuk, () -> open(Screen.LOGIN, Motion.BACK));
                 break;
@@ -93,19 +82,6 @@ public final class AccountActivity extends ScreenActivity {
                 click(R.id.btn_kembali, () -> open(Screen.LOGIN, Motion.BACK));
                 click(R.id.btn_kirim_tautan_pemulihan, this::requestReset);
                 onDone(R.id.input_email, this::requestReset);
-                break;
-            case RESET:
-                bindForm(() -> open(Screen.FORGOT, Motion.BACK), this::saveNewPassword);
-                click(R.id.btn_tampilkan_konfirmasi_sandi, () -> {
-                    confirmShown = !confirmShown;
-                    reveal(R.id.input_password_confirm, confirmShown);
-                });
-                reveal(R.id.input_password_confirm, confirmShown);
-                onDone(R.id.input_password_confirm, this::saveNewPassword);
-                click(R.id.btn_simpan_sandi, this::saveNewPassword);
-                break;
-            case SUCCESS:
-                click(R.id.btn_kembali_ke_masuk, () -> open(Screen.LOGIN, Motion.FORWARD));
                 break;
             default:
                 throw new IllegalStateException("Bukan layar akun: " + screen);
@@ -127,11 +103,7 @@ public final class AccountActivity extends ScreenActivity {
                 leaveName();
                 return true;
             case FORGOT:
-            case SUCCESS:
                 open(Screen.LOGIN, Motion.BACK);
-                return true;
-            case RESET:
-                open(Screen.FORGOT, Motion.BACK);
                 return true;
             default:
                 open(Screen.WELCOME, Motion.BACK);
@@ -142,7 +114,6 @@ public final class AccountActivity extends ScreenActivity {
     /** Sandi selalu tertutup lagi setiap berpindah layar. */
     private void open(Screen next, Motion motion) {
         passwordShown = false;
-        confirmShown = false;
         show(next, motion);
     }
 
@@ -180,48 +151,23 @@ public final class AccountActivity extends ScreenActivity {
             reject(R.id.input_password, R.string.error_password);
             return;
         }
-        if (BuildConfig.FIREBASE_ENABLED) {
-            authenticate(FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password));
-            return;
-        }
-        hash(R.id.btn_masuk, () -> app().accounts().passwordMatches(email, password), ok -> {
-            if (ok) enterHome(email);
-            else reject(R.id.input_password, R.string.error_login);
-        });
+        authenticate(FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password), false);
     }
 
     private void register() {
         if (busy) return;
         String email = validEmail();
         if (email == null) return;
-        if (!BuildConfig.FIREBASE_ENABLED && app().accounts().find(email) != null) {
-            reject(R.id.input_email, R.string.error_registered);
-            return;
-        }
         String password = validPassword();
         if (password == null) return;
-        if (BuildConfig.FIREBASE_ENABLED) {
-            authenticate(FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password));
-            return;
-        }
-        newEmail = email;
-        newPassword = password;
-        open(Screen.PLAYER, Motion.FORWARD);
+        authenticate(FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password), false);
     }
 
-    private void chooseGoogle(boolean firstTime) {
-        if (busy) return;
-        if (BuildConfig.FIREBASE_ENABLED) {
-            authenticate(OnlineAccount.google(this));
-            return;
-        }
-        DesignLayout sheet = openSheet(R.layout.sheet_google);
-        click(sheet, R.id.btn_akun_andrian, () -> useGoogle(getString(R.string.demo_email), firstTime));
-        click(sheet, R.id.btn_akun_kezia, () -> useGoogle(getString(R.string.demo_email_2), firstTime));
-        click(sheet, R.id.btn_batal, this::closeSheet);
+    private void chooseGoogle() {
+        if (!busy) authenticate(OnlineAccount.google(this), true);
     }
 
-    private void authenticate(Task<AuthResult> request) {
+    private void authenticate(Task<AuthResult> request, boolean google) {
         busy = true;
         request.addOnCompleteListener(result -> {
             if (isFinishing() || isDestroyed()) return;
@@ -229,11 +175,15 @@ public final class AccountActivity extends ScreenActivity {
                 busy = false;
                 Exception error = result.getException();
                 if (error instanceof GetCredentialCancellationException) return;
+                if (!google && error instanceof FirebaseAuthInvalidCredentialsException && screen() == Screen.LOGIN) {
+                    reject(R.id.input_password, R.string.error_login);
+                    return;
+                }
                 if (error instanceof FirebaseAuthUserCollisionException) {
                     reject(R.id.input_email, R.string.error_registered);
                     return;
                 }
-                Toast.makeText(this, error instanceof GetCredentialException
+                Toast.makeText(this, google
                         ? R.string.google_failed : R.string.auth_failed, Toast.LENGTH_LONG).show();
                 return;
             }
@@ -259,98 +209,29 @@ public final class AccountActivity extends ScreenActivity {
         });
     }
 
-    private void useGoogle(String email, boolean firstTime) {
-        newEmail = null;
-        newPassword = null;
-        app().session().start(email);
-        if (firstTime) open(Screen.PLAYER, Motion.FADE);
-        else openFrom(RoomActivity.class);
-    }
-
     private void leaveName() {
         app().session().end();
-        if (BuildConfig.FIREBASE_ENABLED) OnlineAccount.clearCredentials(this);
+        OnlineAccount.clearCredentials(this);
         open(Screen.REGISTER, Motion.BACK);
     }
 
     private void finishRegistration(String name) {
         if (busy) return;
-        if (BuildConfig.FIREBASE_ENABLED) {
-            syncProfile(name, false);
-            return;
-        }
-        if (newEmail == null) {
-            Account account = app().session().account();
-            app().accounts().rename(account.email, name);
-            openFrom(RoomActivity.class);
-            return;
-        }
-        String email = newEmail, password = newPassword;
-        newEmail = null;
-        newPassword = null;
-        hash(R.id.btn_simpan, () -> {
-            app().accounts().create(email, password, name);
-            return email;
-        }, this::enterHome);
+        syncProfile(name, false);
     }
 
     private void requestReset() {
         if (busy) return;
         String email = validEmail();
         if (email == null) return;
-        if (BuildConfig.FIREBASE_ENABLED) {
-            busy = true;
-            FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(result -> {
-                if (isFinishing() || isDestroyed()) return;
-                busy = false;
-                Toast.makeText(this, result.isSuccessful() ? R.string.reset_sent : R.string.reset_failed,
-                        Toast.LENGTH_LONG).show();
-                if (result.isSuccessful()) open(Screen.LOGIN, Motion.BACK);
-            });
-            return;
-        }
-        if (app().accounts().find(email) == null) {
-            reject(R.id.input_email, R.string.error_unknown_email);
-            return;
-        }
-        resetEmail = email;
-        open(Screen.RESET, Motion.FORWARD);
-    }
-
-    private void saveNewPassword() {
-        String password = validPassword();
-        if (password == null) return;
-        if (!password.equals(textOf(R.id.input_password_confirm))) {
-            reject(R.id.input_password_confirm, R.string.error_confirm);
-            return;
-        }
-        String email = resetEmail;
-        hash(R.id.btn_simpan_sandi, () -> {
-            app().accounts().setPassword(email, password);
-            return email;
-        }, saved -> open(Screen.SUCCESS, Motion.REVEAL));
-    }
-
-    /** Hash sandi butuh 1 sampai 3 detik, jadi tombolnya diberi putaran. */
-    private <T> void hash(@IdRes int button, Supplier<T> work, Consumer<T> then) {
-        if (busy) return;
         busy = true;
-        View target = find(button);
-        ProgressBar spinner = new ProgressBar(target.getContext());
-        spinner.setIndeterminateTintList(ColorStateList.valueOf(getColor(R.color.surface)));
-        spinner.setContentDescription(getString(R.string.processing));
-        view().addAt(spinner, -1, view().leftOf(target) + view().widthOf(target) - 46,
-                view().bottomOf(target) - 44, 26, 26);
-        inBackground(work, result -> {
+        FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(result -> {
+            if (isFinishing() || isDestroyed()) return;
             busy = false;
-            view().removeView(spinner);
-            then.accept(result);
+            Toast.makeText(this, result.isSuccessful() ? R.string.reset_sent : R.string.reset_failed,
+                    Toast.LENGTH_LONG).show();
+            if (result.isSuccessful()) open(Screen.LOGIN, Motion.BACK);
         });
-    }
-
-    private void enterHome(String email) {
-        app().session().start(email);
-        openFrom(RoomActivity.class);
     }
 
     private String validEmail() {
@@ -389,10 +270,6 @@ public final class AccountActivity extends ScreenActivity {
                     return passwordShown;
                 case "passwordHidden":
                     return !passwordShown;
-                case "confirmShown":
-                    return confirmShown;
-                case "confirmHidden":
-                    return !confirmShown;
                 default:
                     throw new IllegalArgumentException("Syarat tidak dikenal: " + key);
             }

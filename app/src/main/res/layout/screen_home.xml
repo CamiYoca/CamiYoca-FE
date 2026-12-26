@@ -190,7 +190,7 @@
         app:layout_y="768.77dp" />
 
     <View
-        android:id="@+id/status_bluetooth"
+        android:id="@+id/status_network"
         android:layout_width="8dp"
         android:layout_height="8dp"
         android:background="@drawable/bg_titik_13"
@@ -202,7 +202,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/nunito_sans_extrabold"
         android:maxLines="1"
-        android:text="@string/bluetooth"
+        android:text="@string/internet"
         android:textColor="#21546E"
         android:textSize="15dp"
         app:layout_x="209dp"

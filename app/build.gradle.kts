@@ -1,26 +1,46 @@
+import groovy.json.JsonSlurper
+
 plugins {
     alias(libs.plugins.android.application)
-    id("com.google.gms.google-services") version "4.4.4" apply false
+    id("com.google.gms.google-services") version "4.4.4"
 }
 
-val firebaseEnabled = file("google-services.json").isFile
-if (firebaseEnabled) {
-    pluginManager.apply("com.google.gms.google-services")
+val appPackage = "com.camiyoca.app"
+
+fun validateFirebase(json: String) {
+    // Jangan sertakan isi berkas atau pesan parser yang dapat memuat API key.
+    val config = runCatching { JsonSlurper().parseText(json) as Map<*, *> }.getOrNull()
+        ?: error("Pasang konfigurasi Firebase yang valid di app/google-services.json.")
+    check((config["project_info"] as? Map<*, *>)?.get("project_id") == "camiyoca") {
+        "Konfigurasi Firebase harus memakai proyek camiyoca."
+    }
+    val client = (config["client"] as? List<*>)?.filterIsInstance<Map<*, *>>()?.singleOrNull {
+        val info = it["client_info"] as? Map<*, *>
+        val android = info?.get("android_client_info") as? Map<*, *>
+        android?.get("package_name") == appPackage
+    } ?: error("Konfigurasi Firebase harus memuat aplikasi $appPackage.")
+    val oauth = (client["oauth_client"] as? List<*>)?.filterIsInstance<Map<*, *>>().orEmpty()
+    check(oauth.any {
+        it["client_type"] == 3 &&
+            (it["client_id"] as? String)?.endsWith(".apps.googleusercontent.com") == true
+    }) { "Aktifkan login Google dan unduh ulang konfigurasi Firebase dengan klien OAuth web." }
+    check(oauth.any {
+        val android = it["android_info"] as? Map<*, *>
+        it["client_type"] == 1 && android != null && android["package_name"] == appPackage &&
+            android["certificate_hash"] == "d0c5f191f5c142fd40d5ce18cab4f3e9c091fc54"
+    }) { "Konfigurasi Firebase belum memuat SHA-1 sertifikat rilis CamiYoca." }
 }
+
+validateFirebase(providers.fileContents(layout.projectDirectory.file("google-services.json")).asText.getOrElse(""))
 
 android {
-    buildFeatures { buildConfig = true }
-    if (!firebaseEnabled) {
-        sourceSets["main"].res.srcDir("src/demo/res")
-    }
-    namespace = "com.camiyoca.app"
+    namespace = appPackage
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.camiyoca.app"
-        buildConfigField("boolean", "FIREBASE_ENABLED", firebaseEnabled.toString())
+        applicationId = appPackage
         minSdk = 30
         targetSdk = 37
         versionCode = providers.gradleProperty("releaseCode").orNull?.toInt() ?: 1
@@ -50,6 +70,8 @@ dependencies {
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    implementation("com.google.zxing:core:3.5.3")
     implementation(libs.appcompat)
     implementation(libs.activity)
     implementation(libs.core)
