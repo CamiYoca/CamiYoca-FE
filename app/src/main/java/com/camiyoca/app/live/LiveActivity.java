@@ -38,6 +38,7 @@ import java.util.Map;
 public final class LiveActivity extends AppCompatActivity implements LocationListener {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable poll = this::poll;
+    private final RoomSync sync = new RoomSync();
     private LocationManager gps;
     private Location fix;
     private String userId, code, phase;
@@ -133,6 +134,7 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
 
     @Override protected void onStop() {
         started = false;
+        sync.invalidate();
         queued = null;
         handler.removeCallbacks(poll);
         if (gps != null) gps.removeUpdates(this);
@@ -150,7 +152,8 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
         if (checking) { send("current", null); return; }
         if (state == null || ended()) return;
         JSONObject round = state.optJSONObject("game");
-        if (round != null && !round.optJSONObject("self").isNull("gpsDeadline") && fresh()) {
+        boolean tracking = round != null && !round.optJSONObject("self").isNull("gpsDeadline");
+        if (sync.shouldSendLocation(tracking, fresh())) {
             send("action", new JSONObject(Map.of("type", "location", "lat", fix.getLatitude(), "lng", fix.getLongitude())));
         } else send("get", null);
     }
@@ -213,6 +216,7 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
                         }
                     } else {
                         checking = false;
+                        if (started) sync.receivedSnapshot();
                         state = response;
                         code = response.optString("code");
                         getSharedPreferences("room", MODE_PRIVATE).edit().putString(userId, code).apply();
@@ -223,12 +227,13 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
                     queued = null;
                     if (leaving) poll();
                     else if (next != null && error == null && !ended()) next.run();
-                    else if (checking || (state != null && !ended()))
+                    if (!busy && (checking || (state != null && !ended())))
                         handler.postDelayed(poll, error != null ? 2000 : game == null ? 1500 : 850);
                 }, getMainExecutor());
     }
 
     private void failed(String operation, Throwable error) {
+        sync.invalidate();
         boolean exit = leaving;
         leaving = false;
         String message = "Koneksi terputus. Periksa jaringanmu.";
@@ -246,7 +251,8 @@ public final class LiveActivity extends AppCompatActivity implements LocationLis
             }
             if (operation.equals("action") && api.status == 409) {
                 toast(message);
-                handler.post(poll);
+                queued = null;
+                if (started) send("get", null);
                 return;
             }
         }
